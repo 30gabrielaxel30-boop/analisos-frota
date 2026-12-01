@@ -938,6 +938,7 @@ body.menu-ab .rail-nav .tree-hd .cnt{position:static;margin-left:8px}
   <nav class="hb-crumbs" id="hbCrumbs" aria-label="Você está em"><span>AnalisOS</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><b id="hbCrumbPg">Visão geral</b><span id="hbCrumbSub" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><b></b></span></nav>
   <div class="hb-filters">
     <select class="inp" id="periodSel" aria-label="Período" title="Período"></select>
+    <select class="inp" id="tipoSel" aria-label="Tipo de manutenção" title="Tipo de manutenção" hidden></select>
     <div class="search svc-search" id="svcBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><input class="inp" id="svcSearch" list="svcList" placeholder="Filtrar serviço…" autocomplete="off" aria-label="Filtrar por serviço (digitação livre)" title="Digite parte do nome do serviço (ex.: freio, pneu, óleo) e tecle Enter"><datalist id="svcList"></datalist><button type="button" class="svc-x" id="svcX" aria-label="Limpar filtro de serviço" title="Limpar serviço">×</button><span class="svc-n" id="svcN"></span></div>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="inp" id="plateSearch" list="plateList" placeholder="Filtrar placa…" autocomplete="off" aria-label="Filtrar placa"><datalist id="plateList"></datalist></div>
     <div class="chip" id="chip"><span id="chipTxt"></span><button type="button" id="chipX" aria-label="Limpar filtro">×</button></div>
@@ -976,6 +977,7 @@ body.menu-ab .rail-nav .tree-hd .cnt{position:static;margin-left:8px}
       <!-- v4.7: horas apontadas hoje por colaborador (sempre o dia de hoje, independe do período e dos filtros do topo) -->
       <div class="card full"><div class="card-h"><div><h3>Horas apontadas hoje por colaborador</h3><p id="ovHojeSub">—</p></div><span class="tag" id="ovHojeTag">Hoje</span></div>
         <div class="cw" id="ovHojeW"><canvas id="ovHoje"></canvas></div><div class="ov-vazio" id="ovHojeVazio" hidden></div><p class="ov-sem" id="ovHojeSem" hidden></p></div>
+      <div class="card" id="ovTipoCard" hidden><div class="card-h"><div><h3>Manutenção por tipo</h3><p>OS do período · tempo de reparo, pausas e OS externas</p></div></div><div id="ovTipoBody"></div></div>
       <div class="card cost-only"><div class="card-h"><div><h3 id="ovCostT">Custo de peças por semana</h3><p>Saídas do estoque com destino a veículos · a semana corrente pode estar incompleta</p></div></div><div class="cw h260"><canvas id="ovCost"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3 id="ovMonthT">Atendimentos por semana</h3><p>OS consolidadas e veículos distintos atendidos</p></div></div><div class="cw h260"><canvas id="ovMonth"></canvas></div></div>
       <div class="card cost-only"><div class="card-h"><div><h3>Veículos com maior custo de peças</h3><p>Todas as placas com saída do estoque · 10 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovCostTop"></canvas></div></div>
@@ -1667,7 +1669,7 @@ function svcMatch(t){if(!SVC)return true;const q=normTxt(SVC);return normTxt(t).
 function svcOS(o){return !SVC||Object.keys(o.t).some(svcMatch)}
 function derive(){
   // com filtro de serviço, só entram as OS que têm algum serviço correspondente (inclusive para "dias sem manutenção")
-  const all=SVC?RAW.os.filter(svcOS):RAW.os;
+  const all0=SVC?RAW.os.filter(svcOS):RAW.os;const all=TIPO?all0.filter(o=>o.tp===TIPO):all0;
   if(!all.length){MODEL={O:[],E:[],EIN:[],A:[],AQ:[],recs:[],repeats:[],vehicles:[],ref:iso(new Date()),periodAll:PERIOD==='all'};return}
   const ref=REF_MODE==='base'?all.reduce((m,o)=>o.e>m?o.e:m,all[0].e):iso(new Date());
   const today=iso(new Date());
@@ -1873,8 +1875,14 @@ function renderHoje(){const{hoje,L,sem}=horasHoje(),tot=sumBy(L,x=>x.min),q=(RAW
     hbar('ovHoje',L.map(x=>x.k),L.map(x=>+(x.min/60).toFixed(2)),{kind:'tech',label:'Horas apontadas',trunc:44,vlFmt:v=>fmtMin(v*60),valTick:v=>dec(v,v%1?1:0)+' h',
       tip:{label:c=>{const x=L[c.dataIndex];return[` ${fmtMin(x.min)} apontadas hoje`,` ${num(x.os.size)} OS · ${num(x.pl.size)} ${x.pl.size===1?'placa':'placas'}`]}}})}
   const s=$('#ovHojeSem');s.hidden=!sem.length||!L.length;if(sem.length&&L.length)s.innerHTML=`<b>Sem apontamento hoje</b> (apontaram nos últimos 30 dias): ${sem.map(esc).join(', ')}`}
+function renderTipos(f){const card=$('#ovTipoCard');if(!card)return;const O=f.O||[];const tem=O.some(o=>o.tp&&o.tp!=='Sem tipo');card.hidden=!tem;if(!tem)return;
+  const g=new Map();for(const o of O){const t=o.tp||'Sem tipo';if(!g.has(t))g.set(t,{n:0,m:0,ph:0,ext:0});const x=g.get(t);x.n++;x.m+=o.m||0;x.ph+=o.ph||0;if(o.ie==='Externa')x.ext++}
+  const L=[...g].sort((a,b)=>b[1].n-a[1].n),mx=L[0][1].n||1,tot=O.length||1;
+  $('#ovTipoBody').innerHTML=L.map(([t,x])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(t)}</b><span>${num(x.n)} OS · ${Math.round(x.n/tot*100)}%</span></div>
+    <div style="height:8px;border-radius:4px;background:var(--surface-2);margin:5px 0"><div style="height:8px;border-radius:4px;background:var(--accent,#2563eb);width:${Math.max(2,x.n/mx*100)}%"></div></div>
+    <div style="font-size:11.5px;color:var(--muted)">Reparo médio ${x.n?fmtMin(x.m/x.n):'—'} · pausas ${(x.ph).toFixed(1).replace('.',',')} h · ${num(x.ext)} externas</div></div>`).join('')}
 R_.overview=f=>{
-  renderHoje();
+  renderHoje();renderTipos(f);
   const t=T(),V=f.V,pr=new Set(f.R.map(r=>r.placa)).size,tasks=taskAgg(f.R),E=f.E,ct=sumBy(E,e=>e.v);
   const cv=custoPor(E.filter(e=>e.p),e=>e.p);
   // v4.4: a linha de destaques (custo no período, concentração em 10 veículos, % reincidente, serviço mais reincidente) saiu
@@ -2495,7 +2503,11 @@ function setTheme(th,save){document.documentElement.dataset.theme=th;if(save)ls.
 function csvDownload(name,head,rows){const q=v=>{const s=String(v??'');return/[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
   const txt='﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
-function loadRaw(os,meta){RAW={os,meta,orphans:os.orphans||[]};buildPeriods();buildPlates();F=null;derive()}
+function buildTipos(){const el=$('#tipoSel');if(!el)return;const c=new Map();RAW.os.forEach(o=>{if(o.tp)c.set(o.tp,(c.get(o.tp)||0)+1)});
+  const tem=[...c.keys()].some(t=>t!=='Sem tipo');el.hidden=!tem;if(!tem){TIPO='';return}
+  el.innerHTML='<option value="">Todos os tipos</option>'+[...c].sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${num(n)})</option>`).join('');
+  if(!c.has(TIPO))TIPO='';el.value=TIPO}
+function loadRaw(os,meta){RAW={os,meta,orphans:os.orphans||[]};buildPeriods();buildTipos();buildPlates();F=null;derive()}
 function bootData(){
   const saved=ls.get('pm-base');
   if(saved){try{const j=JSON.parse(saved);if(j&&j.v===3&&j.os&&j.os.length){j.os.orphans=j.orphans||[];loadRaw(j.os,j.meta);$('#importStatus').textContent=`Base importada em uso: ${j.meta.fonte}`;return}}catch(e){}}
@@ -2508,13 +2520,16 @@ async function importFile(file){const st=$('#importStatus');st.style.color='';st
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
     const name=wb.SheetNames.find(n=>/ordens/i.test(n))||wb.SheetNames[0];
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:''});
-    const os=buildOS(rows);const meta={fonte:file.name,quando:new Date().toLocaleString('pt-BR'),linhas:rows.length};
+    const padrao=ehPadrao(rows);let servs=null,legado=null,osRows=rows;
+    if(padrao){servs=servRowsArr(rows);if(!servs.length)throw Error('Não encontrei linhas válidas (Nº OS e Data abertura serviço).');legado=padraoParaLegado(servs);
+      osRows=legado.map(a=>({'Data':a[0],'OS Nº':a[1],'Placa':a[2],'Técnico':a[3],'Minutos (raw)':a[4],'Tempo (hh:mm)':a[5],'Tarefas':a[6]}))}
+    const os=buildOS(osRows);if(padrao)anexarTipos(os,servs);const meta={fonte:file.name,quando:new Date().toLocaleString('pt-BR'),linhas:rows.length};
     if(SB_ON){// versão online: substitui a base inteira no Supabase (tudo ou nada)
       if(!isAdmin())throw Error('somente administradores podem atualizar a base de OS.');
       const ini=os[0].d,fim=os.reduce((m,o)=>o.e>m?o.e:m,os[0].e);
       if(RAW&&RAW.os&&RAW.os.length&&ini>RAW.os[0].d&&!confirm(`A planilha nova começa em ${fmtDate(ini)}, mas a base atual tem OS desde ${fmtDate(RAW.os[0].d)}.\n\nAo substituir, as OS anteriores a ${fmtDate(ini)} deixam de existir no painel. Continuar?`)){st.textContent='Importação cancelada. A base atual foi mantida.';return}
       st.textContent=`Enviando ${num(rows.length)} linhas para o Supabase…`;
-      const n=await SB.rpc('substituir_os',{p_linhas:osRowsArr(rows),p_arquivo:file.name,p_ini:ini,p_fim:fim});
+      const n=padrao?await SB.rpc('substituir_os_padrao',{p_servicos:servs,p_legado:legado,p_arquivo:file.name,p_ini:ini,p_fim:fim}):await SB.rpc('substituir_os',{p_linhas:osRowsArr(rows),p_arquivo:file.name,p_ini:ini,p_fim:fim});
       meta.quando=fmtTs(new Date().toISOString());meta.linhas=n;loadRaw(os,meta);
       st.textContent=`Base substituída no Supabase: ${file.name} · ${num(n)} linhas · ${num(os.length)} OS`;destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
     loadRaw(os,meta);const ok=ls.set('pm-base',JSON.stringify({v:3,os,orphans:os.orphans||[],meta}));
@@ -2527,7 +2542,35 @@ function osRowsArr(rows){const keys=Object.keys(rows[0]),col=re=>keys.find(k=>re
   const s=(r,k)=>k?String(r[k]??'').trim():'';
   return rows.map(r=>[dTxt(kD?r[kD]:''),s(r,kO),s(r,kP),s(r,kT),s(r,kM),s(r,kH),s(r,kTa)]).filter(a=>a[0]||a[1]||a[2])}
 
+/* ===== v4.8: planilha no formato padrão (uma linha por OS x serviço x técnico, com Tipo de manutenção) ===== */
+const PAD_COLS=['Nº OS','Status OS','Tipo de manutenção','Serviço','Data abertura serviço','Hora abertura serviço','Data conclusão serviço','Hora conclusão serviço','Horas em pausa (se tiver)','Motivo da pausa','Categoria da pausa','Técnico apontado','Horas apontadas','Interna/Externa','Data fechamento OS','Hora fechamento OS','Valor OS (se for externa)','Placa','Marca (padronizada)','Modelo (padronizado)','Tipo (derivado do modelo)','KM (tratado)','Alerta de qualidade'];
+const ehPadrao=rows=>{if(!rows.length)return false;const k=Object.keys(rows[0]).map(x=>x.trim());return k.includes('Nº OS')&&k.includes('Tipo de manutenção')&&k.includes('Serviço')};
+const _p2=n=>String(n).padStart(2,'0');
+function padData(v){if(v instanceof Date)return isNaN(v)?'':`${v.getFullYear()}-${_p2(v.getMonth()+1)}-${_p2(v.getDate())}`;if(typeof v==='number'){const d=parseDate(v);return d?`${d.getFullYear()}-${_p2(d.getMonth()+1)}-${_p2(d.getDate())}`:''}
+  const t=String(v??'').trim(),m=t.match(/^(\d{2})\/(\d{2})\/(\d{4})/);if(m)return`${m[3]}-${m[2]}-${m[1]}`;return/^\d{4}-\d{2}-\d{2}/.test(t)?t.slice(0,10):''}
+function padHora(v){if(v instanceof Date){if(isNaN(v))return'';const mi=Math.round((v.getHours()*3600+v.getMinutes()*60+v.getSeconds())/60)%1440;return`${_p2(Math.floor(mi/60))}:${_p2(mi%60)}`}
+  if(typeof v==='number'){const mi=Math.round((v%1)*1440)%1440;return`${_p2(Math.floor(mi/60))}:${_p2(mi%60)}`}
+  const m=String(v??'').trim().match(/^(\d{1,2}):(\d{2})/);return m?`${_p2(+m[1])}:${m[2]}`:''}
+const padNum=v=>{if(v===''||v==null)return'';const n=typeof v==='number'?v:Number(String(v).replace(/\./g,'').replace(',','.'));return isFinite(n)?String(n):''};
+const padTxt=v=>String(v??'').replace(/\s+/g,' ').trim();
+// linhas do formato padrão -> arrays na ordem de PAD_COLS (vão para a tabela os_servicos)
+function servRowsArr(rows){const g=r=>PAD_COLS.map(c=>r[c]);
+  return rows.map(r=>{const a=g(r);return[padTxt(a[0]),padTxt(a[1]),padTxt(a[2]),padTxt(a[3]),padData(a[4]),padHora(a[5]),padData(a[6]),padHora(a[7]),padNum(a[8]),padTxt(a[9]),padTxt(a[10]),padTxt(a[11]),padNum(a[12]),padTxt(a[13]),padData(a[14]),padHora(a[15]),padNum(a[16]),padTxt(a[17]).toUpperCase(),padTxt(a[18]),padTxt(a[19]),padTxt(a[20]),padNum(a[21]),padTxt(a[22])]}).filter(a=>a[0]&&a[4])}
+// formato padrão -> formato antigo (data, OS, placa, técnico, minutos, tempo, tarefas), somando serviços do mesmo técnico, OS e dia
+function padraoParaLegado(servs){const m=new Map(),fh=min=>{const h=Math.floor(min/60),r=Math.round(min%60);return h?`${h}h ${_p2(r)}m`:`${r}m`};
+  for(const a of servs){const[y,mo,d]=a[4].split('-'),dt=`${d}/${mo}/${y}`,min=Math.round((Number(a[12])||0)*60),k=[dt,a[0],a[17],a[11]].join('|');
+    if(!m.has(k))m.set(k,{dt,os:a[0],pl:a[17],tec:a[11],min:0,tk:[]});const o=m.get(k);o.min+=min;o.tk.push(min>0?`${a[3]} (${fh(min)})`:a[3])}
+  return[...m.values()].map(o=>[o.dt,o.os,o.pl,o.tec,String(o.min),'',o.tk.join('; ')])}
+// tipo de manutenção, interna/externa e valor de cada OS, vindos de os_servicos (ou da própria planilha)
+function anexarTipos(os,servs){const m=new Map();
+  for(const a of servs){const n=a[0];if(!m.has(n))m.set(n,{t:new Map(),ie:new Set(),v:0,ps:0});const o=m.get(n);if(a[2])o.t.set(a[2],(o.t.get(a[2])||0)+1);if(a[13])o.ie.add(a[13]);o.v=Math.max(o.v,Number(a[16])||0);o.ps+=Number(a[8])||0}
+  for(const o of os){const x=m.get(o.n);if(!x){o.tp='Sem tipo';continue}
+    o.tp=[...x.t].sort((p,q)=>q[1]-p[1])[0]?.[0]||'Sem tipo';o.ie=x.ie.has('Externa')?'Externa':x.ie.has('Interna')?'Interna':'';o.vl=x.v;o.ph=x.ps}}
+const servFromDb=r=>[r.os,r.status,r.tipo_manutencao,r.servico,r.abertura_data,r.abertura_hora,r.conclusao_data,r.conclusao_hora,r.horas_pausa,r.motivo_pausa,r.categoria_pausa,r.tecnico,r.horas_apontadas,r.interna_externa,r.fechamento_data,r.fechamento_hora,r.valor_os,r.placa,r.marca,r.modelo,r.tipo_veiculo,r.km,r.alerta];
+let TIPO='';// filtro do topo: tipo de manutenção ('' = todos)
+
 /* eventos */
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='tipoSel'){TIPO=e.target.value;if(typeof MODEL!=='undefined'&&MODEL){F=null;derive();destroyAll();renderAll()}}});
 $('#chipX').onclick=()=>{F=null;$('#plateSearch').value='';renderAll()};
 $('#periodSel').onchange=e=>{PERIOD=e.target.value;derive();destroyAll();renderAll()};
 {let tm=null;const si=$('#svcSearch');
@@ -3136,7 +3179,10 @@ async function startOnline(){SB.load();if(!SB.sess){gate('login');return}
     $('#estStatus').textContent=es.length?`Base do Supabase: ${cE?cE.arquivo:''} · ${num(es.filter(r=>r.saida).length)} saídas`:'Nenhuma base de estoque no Supabase'+(isAdmin()?': importe a planilha de Movimentações de Estoque acima.':'');
     if(!os.length){gate('vazio',isAdmin()?'A base de OS está vazia. Selecione a planilha de Ordens de Serviço para carregar o painel.':'A base de OS ainda não foi carregada. Aguarde um administrador.');return}
     const objs=os.map(r=>({'Data':r.data,'OS Nº':r.os,'Placa':r.placa,'Técnico':r.tecnico,'Minutos (raw)':r.minutos,'Tempo (hh:mm)':r.tempo,'Tarefas':r.tarefas}));
-    loadRaw(buildOS(objs),{fonte:cO?cO.arquivo:'Supabase',quando:cO?fmtTs(cO.feito_em):'—',linhas:os.length});
+    const osB=buildOS(objs);
+    try{const sv=await SB.todos('os_servicos?select=os,status,tipo_manutencao,servico,abertura_data,abertura_hora,conclusao_data,conclusao_hora,horas_pausa,motivo_pausa,categoria_pausa,tecnico,horas_apontadas,interna_externa,fechamento_data,fechamento_hora,valor_os,placa,marca,modelo,tipo_veiculo,km,alerta&order=id');
+      if(sv.length)anexarTipos(osB,sv.map(servFromDb))}catch(e){console.warn('os_servicos indisponível (rode a migration v4.8):',e.message)}
+    loadRaw(osB,{fonte:cO?cO.arquivo:'Supabase',quando:cO?fmtTs(cO.feito_em):'—',linhas:os.length});
     $('#importStatus').textContent=`Base do Supabase: ${cO?cO.arquivo:''} · atualizada em ${cO?fmtTs(cO.feito_em):'—'}`;
     if(podeVer('prev'))await PV2.carregar();applyRole();gateHide();go(ls.get('pm-page')||'overview');
   }catch(err){if(!SB.sess)gate('login',err.message,'err');else gate('erro','Não foi possível carregar: '+err.message,'err')}}
