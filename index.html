@@ -937,6 +937,65 @@ body .rail-nav .tree-sub button{height:28px}
 body .rail-nav .tree-sub .rail-lb{font-size:11.5px}
 body .rail-grp{gap:2px;margin-top:4px;padding-top:6px}
 body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
+/* ===== Ferramentas (v4.9) ===== */
+/* ===== Ferramentas (v4.9): catálogo, cautela e entrega/devolução ===== */
+.fx-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.fx-bar .grow{flex:1}
+.fx-frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.fx-fld label{display:block;font-size:11.5px;color:var(--ink-2);font-weight:500;margin-bottom:4px}
+.fx-fld .inp{width:100%;box-sizing:border-box}
+.fx-fld[hidden]{display:none}
+.fx-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fx-err{margin:10px 0 0;font-size:12.5px;color:var(--crit)}
+.fx-irow{display:grid;grid-template-columns:minmax(0,1fr) 90px 36px;gap:8px;margin-bottom:6px}
+.fx-irow .btn{justify-content:center;padding:0}
+.fx-wait{padding:26px;text-align:center;color:var(--ink-2);font-size:13px}
+.fx-find{width:230px}
+.fx-page td code{white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px}
+.fx-page td .btn{padding:5px 10px;font-size:12px}
+.fx-page .card+.card{margin-top:14px}
+#printArea{display:none}
+@media print{
+ @page cautela{size:A4 portrait;margin:12mm}
+ html:has(body.pd),body.pd{background:#fff!important;color-scheme:light!important}
+ body.pd{padding:0!important}
+ body.pd>*:not(#printArea){display:none!important}
+ body.pd #printArea{display:block}
+ #printArea,#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+ #printArea .pa{page:cautela;min-height:268mm;display:flex;flex-direction:column;color:#16171a;font:12.5px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+ .pa-top{display:flex;align-items:center;gap:16px;background:#151518;color:#fff;padding:14px 18px;border-radius:6px 6px 0 0;border-bottom:4px solid #f07216}
+ .pa-top img{height:34px;width:auto;flex:none}
+ .pa-top .pa-tt{flex:1;min-width:0;padding-left:16px;border-left:1px solid #3a3d44}
+ .pa-top small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#b9bcc4}
+ .pa-top h1{margin:2px 0 0;font-size:19px;font-weight:600;letter-spacing:-.01em;color:#fff}
+ .pa-num{text-align:right;flex:none}
+ .pa-num b{display:block;font-size:20px;font-weight:700;color:#ff9a4d;letter-spacing:.02em}
+ .pa-info{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #d5d7dc;border-top:0;margin-bottom:18px}
+ .pa-info div{padding:10px 14px;border-bottom:1px solid #e6e7ea}
+ .pa-info div:nth-child(odd){border-right:1px solid #e6e7ea}
+ .pa-info div:nth-last-child(-n+2){border-bottom:0}
+ .pa-info small{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#6b6f78;margin-bottom:2px}
+ .pa-info b{font-size:14px;font-weight:600}
+ #printArea h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6b6f78;margin:0 0 6px;font-weight:600}
+ #printArea table{width:100%;border-collapse:collapse;margin:0 0 16px;border:1px solid #d5d7dc}
+ #printArea th{background:#151518;color:#fff;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;text-align:left;padding:8px 10px;position:static}
+ #printArea td{padding:8px 10px;border-top:1px solid #e6e7ea;font-size:12.5px;color:#16171a;background:transparent}
+ #printArea tbody tr:nth-child(even) td{background:#f5f5f6}
+ #printArea .n{text-align:right;width:50px}
+ #printArea td.cd{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:nowrap}
+ .pa-obs{margin:0 0 16px;padding:8px 12px;border-left:3px solid #f07216;background:#fdf3ea;font-size:12px}
+ .pa-decl{border:1px solid #d5d7dc;border-left:4px solid #f07216;border-radius:3px;padding:12px 16px;margin-bottom:0}
+ .pa-decl b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#6b6f78;margin-bottom:4px;font-weight:600}
+ .pa-decl p{margin:0;font-size:12.5px;line-height:1.6}
+ .pa-sig{display:flex;gap:56px;margin-top:auto;padding:70px 12px 14px}
+ .pa-sig div{flex:1;text-align:center}
+ .pa-sig span{display:block;border-top:1.5px solid #16171a;margin-bottom:6px}
+ .pa-sig b{display:block;font-weight:600;font-size:12.5px}
+ .pa-sig small{display:block;color:#6b6f78;font-size:11.5px;margin-top:1px}
+ .pa-sig i{display:block;font-style:normal;color:#6b6f78;font-size:10.5px;margin-top:10px}
+ .pa-foot{display:flex;justify-content:space-between;border-top:1px solid #d5d7dc;padding-top:8px;font-size:10px;color:#8a8d95}
+}
+
 </style>
 </head>
 <body>
@@ -1133,6 +1192,14 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
         <div class="table-wrap"><table><thead><tr><th>#</th><th>Placa</th><th>Índice</th><th>Classificação</th><th class="n">Dias sem</th><th class="n">Tipos reincidentes</th><th class="n">Retrabalhos ≤30 d</th><th class="n">Atendimentos</th><th class="n cost-only">Peças (R$)</th></tr></thead><tbody id="rkRows"></tbody></table></div></div>
     </div>
   </section>
+
+  <!-- FERRAMENTAS (v4.9) -->
+  <!-- FERRAMENTAS (v4.9) -->
+  <section class="page" data-page="ferr"><div class="fx-page" id="fx-ferr"></div></section>
+  <section class="page" data-page="cau"><div class="fx-page" id="fx-cau"></div></section>
+  <section class="page" data-page="mov"><div class="fx-page" id="fx-mov"></div></section>
+
+
 
   <!-- DADOS -->
   <section class="page" data-page="dados">
@@ -1405,6 +1472,10 @@ const classOf=d=>d<=15?'Leve':d<=25?'Médio':d<=30?'Alerta':'Urgente';
 const badge=c=>`<span class="badge"><i style="background:${ST[c]}"></i>${c}</span>`;
 
 const IC={
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ toolbox:'<path d="M3 8h18v12H3z"/><path d="M8 8V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3"/><path d="M3 13h18"/>',
+ signdoc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/><path d="M8 17c1.5-2 2.5-2 3 0s1.5 1 2.5-1"/>',
+ swap:'<path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/>',
  tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  truck:'<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
@@ -1441,10 +1512,13 @@ const PAGES=[
  {id:'confiab',t:'Confiabilidade',s:'MTBF, MTTR, disponibilidade física e duração das OS',ic:'pulse'},
  {id:'risco',t:'Prioridades',s:'Fila de atenção por veículo: tempo sem manutenção, reincidência, retrabalho e custo',sc:'Fila de atenção por veículo: tempo sem manutenção, reincidência e retrabalho',ic:'alert'},
  {id:'prev',t:'Preventivas',s:'Cronograma de revisões por km: quanto falta, registro das revisões e histórico',ic:'clip'},
+ {id:'ferr',t:'Ferramentas',s:'Cadastro e situação das ferramentas da oficina',ic:'toolbox',g:'fer'},
+ {id:'cau',t:'Cautela',s:'Termo de cautela para impressão e assinatura',ic:'signdoc',g:'fer'},
+ {id:'mov',t:'Entrega e devolução',c:'Entrega e devolução',s:'Quem entregou, quem recebeu, quando e histórico',ic:'swap',g:'fer'},
  {id:'dados',t:'Dados e critérios',c:'Dados',s:'Importação da planilha e regras de cálculo',ic:'upload',g:'sis'}
 ];
 // grupos do menu (v4.1): Preventivas passou para Análises; o grupo Análises recolhe e expande pelo título
-const GRUPOS=[{id:'an',t:'Análises',dobra:true},{id:'sis',t:'Sistema'}];
+const GRUPOS=[{id:'an',t:'Análises',dobra:true},{id:'fer',t:'Ferramentas'},{id:'sis',t:'Sistema'}];
 // abas liberadas para o usuário logado (v4.1): null = todas. O administrador vê todas; offline também.
 let ABAS=null;
 const podeVer=id=>!ABAS||ABAS.includes(id);
@@ -2436,14 +2510,15 @@ $('#sumCsv').onclick=()=>{if(!SUM)return;const s=SUM,slug=String(s.value).normal
 $('#sumDrawer').addEventListener('click',e=>{const p=e.target.closest('[data-sum-p]');if(p)openSummary('plate',p.dataset.sumP)});
 function renderChip(){const L={plate:'Placa',class:'Classificação',task:'Manutenção',tech:'Técnico',brand:'Marca',model:'Modelo',vtype:'Tipo',owner:'Proprietário',group:'Grupo'};
   $('#chip').classList.toggle('on',!!F);if(F){$('#chipTxt').textContent=`${L[F.kind]}: ${F.value}`;$('#chip').title=`${L[F.kind]}: ${F.value}`}}
-function renderAll(){PG={};const f=filtered();renderKpis(f);renderChip();
+function renderAll(){PG={};const p0=PAGES.find(x=>x.id===PAGE);if(p0&&p0.g==='fer'){$('#pgTitle').textContent=p0.t;$('#pgSub').textContent=p0.s;R_[PAGE]();return}// Ferramentas não usam a base de OS
+  const f=filtered();renderKpis(f);renderChip();
   const p=PAGES.find(x=>x.id===PAGE);$('#pgTitle').textContent=p.t;
   const ps=!verCusto()&&p.sc?p.sc:p.s;// sem acesso aos custos: subtítulo sem a palavra "custo"
-  $('#pgSub').textContent=PAGE==='prev'?ps:`${ps} · Ref. ${fmtDate(MODEL.ref)}${SVC?` · Serviço: “${SVC}”`:''}`;
+  $('#pgSub').textContent=(PAGE==='prev'||p.g==='fer')?ps:`${ps} · Ref. ${fmtDate(MODEL.ref)}${SVC?` · Serviço: “${SVC}”`:''}`;
   R_[PAGE](f)}
 function go(id){// abas antigas (aging, retrab, marcas) e abas não liberadas caem na primeira aba liberada
   if(!R_[id]||!PAGES.some(p=>p.id===id&&podeVer(p.id)))id=(PAGES.find(p=>podeVer(p.id))||PAGES[0]).id;
-  PAGE=id;ls.set('pm-page',id);destroyAll();document.body.classList.toggle('pg-prev',id==='prev');
+  PAGE=id;ls.set('pm-page',id);destroyAll();document.body.classList.toggle('pg-prev',id==='prev'||(PAGES.find(p=>p.id===id)||{}).g==='fer');
   $$('.page').forEach(s=>s.classList.toggle('active',s.dataset.page===id));
   navClose();markNav();window.scrollTo({top:0});renderAll()}
 
@@ -2683,6 +2758,159 @@ const isAdmin=()=>!SB_ON||!!(SB.perfil&&SB.perfil.ativo&&SB.perfil.admin);
 const fmtTs=s=>s?new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
 const uuid=()=>{if(window.crypto&&crypto.randomUUID)try{return crypto.randomUUID()}catch(e){}
   const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return`${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
+/* ================= FERRAMENTAS (v4.9): catálogo, cautela e entrega/devolução =================
+   Online: tabelas ferramentas, cautelas, cautela_itens e ferr_mov do Supabase; a gravação passa pelas funções
+   ferr_nova, ferr_cautela e ferr_mov (geram o código e atualizam o status). Offline: tudo no navegador (pm-ferr). */
+var FER=(function(){
+const KEY='pm-ferr';
+const ST={'Disponível':'var(--good)','Em uso':'var(--s3)','Sob cautela':'var(--accent)','Em reparo':'var(--warn)','Baixada':'var(--muted)','Perdida':'var(--crit)'};
+const badgeF=t=>`<span class="badge"><i style="background:${ST[t]||'var(--muted)'}"></i>${esc(t)}</span>`;
+const pad=n=>String(n).padStart(2,'0');
+const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const hojeF=()=>nowLocal().slice(0,10);
+const fd=s=>{if(!s)return '—';const [y,m,d]=s.slice(0,10).split('-');return `${d}/${m}/${y}`};
+const fdt=s=>s?`${fd(s)} ${s.slice(11,16)}`:'—';
+const tblF=(h,rows,n=[])=>`<div class="table-wrap"><table><thead><tr>${h.map((x,i)=>`<th class="${n.includes(i)?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${n.includes(i)?'n':''}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="nd">Nenhum registro ainda.</td></tr>`}</tbody></table></div>`;
+const fld=(l,inner,id='')=>`<div class="fx-fld" ${id?`id="${id}"`:''}><label>${l}</label>${inner}</div>`;
+const errF=()=>`<p class="fx-err" id="fxErr" hidden></p>`;
+const showErr=m=>{const e=document.getElementById('fxErr');if(!e)return;e.textContent=m||'';e.hidden=!m};
+let D=null,CARGA=null,FALHA='';
+const fer=c=>D.ferr.find(f=>f.cod===c);
+const ferOpts=()=>D.ferr.map(f=>`<option value="${esc(f.cod)}">${esc(f.cod)} · ${esc(f.desc)}${f.status!=='Disponível'?' ('+esc(f.status)+')':''}</option>`).join('');
+const nomes=()=>[...new Set([...D.mov.flatMap(m=>[m.de,m.para]),...D.cau.flatMap(c=>[c.rec,c.resp])].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+/* ---- dados ---- */
+async function carregar(){
+  if(SB_ON){
+    const [f,c,i,m]=await Promise.all([SB.todos('ferramentas?select=cod,descricao,categoria,marca,qtd,estado,controle,localizacao,status&order=cod'),
+      SB.todos('cautelas?select=num,recebedor,responsavel,data,obs&order=num'),SB.todos('cautela_itens?select=cautela,cod,qtd&order=id'),
+      SB.todos('ferr_mov?select=id,tipo,cod,qtd,de,para,dh,prev,obs&order=id')]);
+    D={ferr:f.map(x=>({cod:x.cod,desc:x.descricao,cat:x.categoria,marca:x.marca||'',qtd:x.qtd,estado:x.estado,ctrl:x.controle,loc:x.localizacao||'',status:x.status})),
+      cau:c.map(x=>({num:x.num,rec:x.recebedor,resp:x.responsavel,data:x.data,obs:x.obs||'',itens:i.filter(y=>y.cautela===x.num).map(y=>({cod:y.cod,qtd:y.qtd}))})),
+      mov:m.map(x=>({id:x.id,tipo:x.tipo,cod:x.cod,qtd:x.qtd,de:x.de,para:x.para,dh:x.dh,prev:x.prev||'',obs:x.obs||''}))};
+  }else{let d=null;try{d=JSON.parse(ls.get(KEY))}catch(e){}D=d&&d.ferr?d:{ferr:[],cau:[],mov:[]}}
+}
+const salvarLocal=()=>{if(!SB_ON)ls.set(KEY,JSON.stringify(D))};
+const setStatus=(cod,st)=>{const f=fer(cod);if(f&&f.qtd===1)f.status=st};
+const prox=(arr,k,pre,n)=>pre+String(arr.reduce((m,x)=>Math.max(m,parseInt(String(x[k]).slice(pre.length))||0),0)+1).padStart(n,'0');
+const proxFer=()=>prox(D.ferr,'cod','FER-',4);
+async function novaFerr(a){
+  if(SB_ON)return SB.rpc('ferr_nova',{p_desc:a.desc,p_cat:a.cat,p_marca:a.marca,p_qtd:a.qtd,p_estado:a.estado,p_ctrl:a.ctrl,p_loc:a.loc,p_status:a.status});
+  const cod=proxFer();D.ferr.push({cod,desc:a.desc,cat:a.cat,marca:a.marca,qtd:a.qtd,estado:a.estado,ctrl:a.ctrl,loc:a.loc,status:a.status});salvarLocal();return cod}
+async function novaCau(a){
+  if(SB_ON)return SB.rpc('ferr_cautela',{p_rec:a.rec,p_resp:a.resp,p_data:a.data,p_obs:a.obs,p_itens:a.itens});
+  const num=prox(D.cau,'num','CAU-',3);D.cau.push({num,rec:a.rec,resp:a.resp,data:a.data,obs:a.obs,itens:a.itens});
+  a.itens.forEach(i=>{D.mov.push({tipo:'Entrega',cod:i.cod,qtd:i.qtd,de:a.resp,para:a.rec,dh:a.data+'T00:00',prev:'',obs:'Cautela '+num});setStatus(i.cod,'Sob cautela')});salvarLocal();return num}
+async function novaMov(a){
+  if(SB_ON)return SB.rpc('ferr_mov',{p_tipo:a.tipo,p_cod:a.cod,p_qtd:a.qtd,p_de:a.de,p_para:a.para,p_dh:a.dh,p_prev:a.prev||null,p_obs:a.obs});
+  D.mov.push({tipo:a.tipo,cod:a.cod,qtd:a.qtd,de:a.de,para:a.para,dh:a.dh,prev:a.tipo==='Entrega'?a.prev:'',obs:a.obs});setStatus(a.cod,a.tipo==='Entrega'?'Em uso':'Disponível');salvarLocal()}
+async function gravar(btns,fn,depois){
+  showErr('');const bs=[...document.querySelectorAll(btns)];bs.forEach(b=>b.disabled=true);
+  try{const r=await fn();await carregar();depois(r)}catch(e){showErr(e.message||String(e));bs.forEach(b=>b.disabled=false)}}
+/* ---- filtro simples da lista ---- */
+function ligarBusca(id){const q=document.getElementById(id);if(!q)return;q.oninput=()=>{const v=q.value.trim().toLowerCase();q.closest('.card').querySelectorAll('tbody tr').forEach(r=>r.hidden=!!v&&!r.textContent.toLowerCase().includes(v))}}
+const buscaF=id=>`<input class="inp fx-find" id="${id}" type="search" placeholder="Filtrar a lista…" aria-label="Filtrar a lista">`;
+/* ---- páginas ---- */
+const PG_F={
+ferr:{
+ body:()=>`<div class="fx-bar"><button class="btn primary" id="fxNew" type="button">${svg('plus')}Nova ferramenta</button></div>
+ <div class="card" id="fxFrm" hidden><div class="card-h"><div><h3>Nova ferramenta</h3><p>O código é gerado automaticamente</p></div></div>
+  <div class="fx-frm">
+   ${fld('Descrição','<input class="inp" id="fxDesc" placeholder="Ex.: Chave de impacto 1&quot;">')}
+   ${fld('Categoria','<input class="inp" id="fxCat" list="fxDlCat" placeholder="Ex.: Chaves"><datalist id="fxDlCat">'+[...new Set(D.ferr.map(f=>f.cat))].map(c=>`<option value="${esc(c)}">`).join('')+'</datalist>')}
+   ${fld('Marca / modelo / medida','<input class="inp" id="fxMarca">')}
+   ${fld('Quantidade','<input class="inp" id="fxQtd" type="number" min="1" value="1">')}
+   ${fld('Estado','<select class="inp" id="fxEst"><option>Bom</option><option>Desgastado</option><option>Com defeito</option></select>')}
+   ${fld('Tipo de controle','<select class="inp" id="fxCtrl"><option>Almoxarifado</option><option>Cautela</option></select>')}
+   ${fld('Localização','<input class="inp" id="fxLoc" placeholder="Ex.: Almoxarifado · Gaveta 2">')}
+   ${fld('Status','<select class="inp" id="fxSt">'+Object.keys(ST).map(s=>`<option>${s}</option>`).join('')+'</select>')}
+  </div>${errF()}
+  <div class="fx-acts"><button class="btn primary" id="fxSave" type="button">Salvar ferramenta</button><button class="btn" id="fxCancel" type="button">Cancelar</button></div></div>
+ <div class="card"><div class="card-h"><div><h3>Lista de ferramentas</h3><p>${num(D.ferr.length)} cadastradas · o status muda sozinho nas entregas, devoluções e cautelas de itens de quantidade 1</p></div>${buscaF('fxQ')}</div>
+ ${tblF(['Código','Descrição','Categoria','Marca / modelo / medida','Qtd','Estado','Controle','Localização','Status'],D.ferr.map(f=>[`<code>${esc(f.cod)}</code>`,esc(f.desc),esc(f.cat),esc(f.marca||'—'),f.qtd,esc(f.estado),esc(f.ctrl),esc(f.loc||'—'),badgeF(f.status)]),[4])}</div>`,
+ init(){
+  const open=v=>{document.getElementById('fxFrm').hidden=!v;if(v){showErr('');document.getElementById('fxDesc').focus()}};
+  document.getElementById('fxNew').onclick=()=>open(document.getElementById('fxFrm').hidden);document.getElementById('fxCancel').onclick=()=>open(false);ligarBusca('fxQ');
+  document.getElementById('fxSave').onclick=()=>{const v=id=>document.getElementById(id).value,d=v('fxDesc').trim(),c=v('fxCat').trim(),q=parseInt(v('fxQtd'));
+   if(!d||!c)return showErr('Informe a descrição e a categoria.');if(!(q>=1))return showErr('A quantidade deve ser 1 ou mais.');
+   gravar('#fx-ferr button',()=>novaFerr({desc:d,cat:c,marca:v('fxMarca').trim(),qtd:q,estado:v('fxEst'),ctrl:v('fxCtrl'),loc:v('fxLoc').trim(),status:v('fxSt')}),()=>PG_PAINT('ferr'))}}},
+cau:{
+ body:()=>`<div class="fx-bar"><button class="btn primary" id="fxNew" type="button">${svg('plus')}Nova cautela</button></div>
+ <div class="card" id="fxFrm" hidden><div class="card-h"><div><h3>Nova cautela</h3><p>Número gerado automaticamente</p></div></div>
+  <div class="fx-frm">
+   ${fld('Recebedor da ferramenta','<input class="inp" id="fxRec" list="fxDlNom" placeholder="Quem recebe">')}
+   ${fld('Responsável da entrega','<input class="inp" id="fxResp" list="fxDlNom" placeholder="Quem entrega">')}
+   ${fld('Data da entrega','<input class="inp" id="fxData" type="date">')}
+   ${fld('Observação','<input class="inp" id="fxObs" placeholder="Opcional">')}
+  </div><datalist id="fxDlNom">${nomes().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="fx-fld" style="margin-top:12px"><label>Ferramentas</label><div id="fxItems"></div><button class="btn" id="fxAddIt" type="button" style="margin-top:6px">${svg('plus')}Adicionar ferramenta</button></div>${errF()}
+  <div class="fx-acts"><button class="btn primary" id="fxSave" type="button">Salvar cautela</button><button class="btn" id="fxSavePrint" type="button">${svg('file')}Salvar e imprimir</button><button class="btn" id="fxCancel" type="button">Cancelar</button></div></div>
+ <div class="card"><div class="card-h"><div><h3>Cautelas</h3><p>${num(D.cau.length)} registradas</p></div>${buscaF('fxQ')}</div>
+ ${tblF(['Nº','Recebedor','Responsável da entrega','Data','Ferramentas',''],D.cau.slice().reverse().map(c=>[`<code>${esc(c.num)}</code>`,esc(c.rec),esc(c.resp),fd(c.data),c.itens.map(i=>`${esc(i.cod)} ×${i.qtd}`).join(', '),`<button class="btn" data-print="${esc(c.num)}" type="button">${svg('file')}Imprimir</button>`]))}</div>`,
+ init(){
+  const row=()=>{const d=document.createElement('div');d.className='fx-irow';d.innerHTML=`<select class="inp it-f">${ferOpts()}</select><input class="inp it-q" type="number" min="1" value="1" aria-label="Quantidade"><button class="btn it-x" type="button" aria-label="Remover">×</button>`;d.querySelector('.it-x').onclick=()=>{if(document.querySelectorAll('.fx-irow').length>1)d.remove()};document.getElementById('fxItems').appendChild(d)};
+  const open=v=>{document.getElementById('fxFrm').hidden=!v;if(v){if(!D.ferr.length){document.getElementById('fxFrm').hidden=true;return alert('Cadastre uma ferramenta primeiro, na aba Ferramentas.')}
+    document.getElementById('fxData').value=hojeF();['fxRec','fxResp','fxObs'].forEach(i=>document.getElementById(i).value='');document.getElementById('fxItems').innerHTML='';row();showErr('');document.getElementById('fxRec').focus()}};
+  document.getElementById('fxNew').onclick=()=>open(document.getElementById('fxFrm').hidden);document.getElementById('fxCancel').onclick=()=>open(false);document.getElementById('fxAddIt').onclick=row;ligarBusca('fxQ');
+  const salvar=imp=>{const v=id=>document.getElementById(id).value,rec=v('fxRec').trim(),resp=v('fxResp').trim(),data=v('fxData');
+   const itens=[...document.querySelectorAll('.fx-irow')].map(r=>({cod:r.querySelector('.it-f').value,qtd:parseInt(r.querySelector('.it-q').value)||0}));
+   if(!rec||!resp)return showErr('Informe o recebedor e o responsável da entrega.');if(!data)return showErr('Informe a data da entrega.');
+   if(!itens.length||itens.some(i=>!i.cod||i.qtd<1))return showErr('Escolha ao menos uma ferramenta e a quantidade de cada uma.');
+   gravar('#fx-cau button',()=>novaCau({rec,resp,data,obs:v('fxObs').trim(),itens}),num=>{PG_PAINT('cau');if(imp)printCautela(num)})};
+  document.getElementById('fxSave').onclick=()=>salvar(false);document.getElementById('fxSavePrint').onclick=()=>salvar(true);
+  document.querySelectorAll('#fx-cau [data-print]').forEach(b=>b.onclick=()=>printCautela(b.dataset.print))}},
+mov:{
+ body:()=>`<div class="card"><div class="card-h"><div><h3>Registrar entrega ou devolução</h3><p>Fulano entrega ao Beltrano a ferramenta X, na quantidade Y</p></div></div>
+  <div class="fx-frm">
+   ${fld('Tipo','<select class="inp" id="fxTipo"><option>Entrega</option><option>Devolução</option></select>')}
+   ${fld('Ferramenta','<select class="inp" id="fxFer">'+ferOpts()+'</select>')}
+   ${fld('Quantidade','<input class="inp" id="fxQtd" type="number" min="1" value="1">')}
+   ${fld('De (quem entrega)','<input class="inp" id="fxDe" list="fxDlNom" placeholder="Fulano">')}
+   ${fld('Para (quem recebe)','<input class="inp" id="fxPara" list="fxDlNom" placeholder="Beltrano">')}
+   ${fld('Data e hora','<input class="inp" id="fxDh" type="datetime-local">')}
+   ${fld('Previsão de devolução','<input class="inp" id="fxPrev" type="date">','fxPrevF')}
+   ${fld('Observação','<input class="inp" id="fxObs" placeholder="OS, placa ou outra informação">')}
+  </div><datalist id="fxDlNom">${nomes().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${errF()}
+  <div class="fx-acts"><button class="btn primary" id="fxSave" type="button">Registrar</button></div></div>
+ <div class="card"><div class="card-h"><div><h3>Registros e histórico</h3><p>${num(D.mov.length)} registros · mais recentes primeiro · o histórico não é apagado</p></div>${buscaF('fxQ')}</div>
+ ${tblF(['Data e hora','Tipo','Ferramenta','Qtd','De','Para','Previsão de devolução','Observação'],D.mov.map((m,i)=>({m,i})).sort((a,b)=>(b.m.dh.localeCompare(a.m.dh))||(b.i-a.i)).map(({m})=>{const f=fer(m.cod);return[fdt(m.dh),`<span class="badge"><i style="background:${m.tipo==='Entrega'?'var(--s3)':'var(--good)'}"></i>${m.tipo}</span>`,`<code>${esc(m.cod)}</code> ${esc(f?f.desc:'')}`,m.qtd,esc(m.de),esc(m.para),fd(m.prev),esc(m.obs||'—')]}),[3])}</div>`,
+ init(){
+  document.getElementById('fxDh').value=nowLocal();ligarBusca('fxQ');
+  const tp=()=>{document.getElementById('fxPrevF').hidden=document.getElementById('fxTipo').value==='Devolução'};document.getElementById('fxTipo').onchange=tp;tp();
+  document.getElementById('fxSave').onclick=()=>{const v=id=>document.getElementById(id).value,tipo=v('fxTipo'),cod=v('fxFer'),q=parseInt(v('fxQtd')),de=v('fxDe').trim(),para=v('fxPara').trim(),dh=v('fxDh');
+   if(!cod)return showErr('Cadastre uma ferramenta primeiro, na aba Ferramentas.');if(!(q>=1))return showErr('A quantidade deve ser 1 ou mais.');
+   if(!de||!para)return showErr('Informe quem entrega e quem recebe.');if(!dh)return showErr('Informe a data e a hora.');
+   gravar('#fx-mov button',()=>novaMov({tipo,cod,qtd:q,de,para,dh,prev:tipo==='Entrega'?v('fxPrev'):'',obs:v('fxObs').trim()}),()=>PG_PAINT('mov'))}}}
+};
+function PG_PAINT(id){const el=document.getElementById('fx-'+id);if(!el)return;
+  if(!D){el.innerHTML=FALHA?`<div class="card"><div class="fx-wait">Não foi possível carregar: ${esc(FALHA)}<br><br><button class="btn" id="fxRetry" type="button">Tentar de novo</button></div></div>`:`<div class="card"><div class="fx-wait">Carregando…</div></div>`;
+    const r=document.getElementById('fxRetry');if(r)r.onclick=()=>{FALHA='';CARGA=null;render(id)};return}
+  el.innerHTML=PG_F[id].body();PG_F[id].init()}
+function render(id){
+  ['ferr','cau','mov'].forEach(k=>{if(k!==id){const e=document.getElementById('fx-'+k);if(e)e.innerHTML=''}});// ids dos campos são únicos: só a página aberta fica montada
+  if(D||FALHA){PG_PAINT(id);return}
+  PG_PAINT(id);
+  if(!CARGA)CARGA=carregar().then(()=>{CARGA=null}).catch(e=>{CARGA=null;FALHA=e.message||String(e)});
+  CARGA.then(()=>{if(PAGE===id)PG_PAINT(id)})}
+/* ---- impressão da cautela (A4 retrato) ---- */
+function printCautela(num){
+  const c=D.cau.find(x=>x.num===num);if(!c)return;
+  const tot=c.itens.reduce((s,i)=>s+i.qtd,0),ag=new Date(),gen=`${pad(ag.getDate())}/${pad(ag.getMonth()+1)}/${ag.getFullYear()} ${pad(ag.getHours())}:${pad(ag.getMinutes())}`,lg=document.querySelector('.brand-logo');
+  document.getElementById('printArea').innerHTML=`<div class="pa">
+  <div class="pa-top">${lg?`<img src="${lg.src}" alt="Rodovitor Transportes">`:''}<div class="pa-tt"><small>Setor de Manutenção</small><h1>Termo de cautela de ferramentas</h1></div><div class="pa-num"><small>Nº</small><b>${esc(c.num)}</b></div></div>
+  <div class="pa-info"><div><small>Recebedor da ferramenta</small><b>${esc(c.rec)}</b></div><div><small>Responsável da entrega</small><b>${esc(c.resp)}</b></div><div><small>Data da entrega</small><b>${fd(c.data)}</b></div><div><small>Total de itens</small><b>${tot} ${tot===1?'unidade':'unidades'} · ${c.itens.length} ${c.itens.length===1?'ferramenta':'ferramentas'}</b></div></div>
+  <h2>Ferramentas entregues</h2>
+  <table><thead><tr><th class="n">#</th><th>Código</th><th>Descrição</th><th class="n">Qtd</th><th>Estado na entrega</th></tr></thead><tbody>${c.itens.map((i,k)=>{const f=fer(i.cod)||{};return`<tr><td class="n">${k+1}</td><td class="cd">${esc(i.cod)}</td><td>${esc(f.desc||'')}</td><td class="n">${i.qtd}</td><td>${esc(f.estado||'')}</td></tr>`}).join('')}</tbody></table>
+  ${c.obs?`<div class="pa-obs"><b>Observação:</b> ${esc(c.obs)}</div>`:''}
+  <div class="pa-decl"><b>Declaração</b><p>Declaro ter recebido as ferramentas relacionadas acima, de propriedade da empresa, comprometendo-me a zelar por sua guarda e conservação e a devolvê-las quando solicitado.</p></div>
+  <div class="pa-sig"><div><span></span><b>Recebedor da ferramenta</b><small>${esc(c.rec)}</small><i>Data: ____/____/________</i></div><div><span></span><b>Responsável da entrega</b><small>${esc(c.resp)}</small><i>Data: ____/____/________</i></div></div>
+  <div class="pa-foot"><span>Controle de Ferramentas · Rodovitor Transportes</span><span>Gerado em ${gen}</span></div></div>`;
+  document.body.classList.add('pd');setTimeout(()=>window.print(),50)}
+window.addEventListener('afterprint',()=>document.body.classList.remove('pd'));
+return{render,reset(){D=null;FALHA='';CARGA=null}}
+})();
+
+R_.ferr=()=>FER.render('ferr');R_.cau=()=>FER.render('cau');R_.mov=()=>FER.render('mov');
+
 /* ================= PREVENTIVAS (v4.7): cronograma de revisões por km =================
    Substitui a aba de preventivas antiga (Kanban, checklists e planos RP das carretas).
    Sub-abas (em cascata no menu): Painel, Cronograma, Lançar KM, Histórico, Cadastro e Critérios e backup.
@@ -3242,5 +3470,6 @@ buildNav();setTheme(document.documentElement.dataset.theme||'dark',false);
 if(SB_ON)startOnline();// versão online: login e as 3 bases vêm do Supabase
 else{bootVeh();bootEst();bootAbs();bootData();go(ls.get('pm-page')||'overview')}
 </script>
+<div id="printArea"></div>
 </body>
 </html>
