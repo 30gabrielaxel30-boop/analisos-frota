@@ -1418,7 +1418,7 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
   <div class="sum-body" id="p2DrBody"></div>
 </aside>
 <div class="p2-toast" id="p2Toast" role="status"></div>
-<div class="rail-fly" id="railFly" role="menu" aria-label="Sub-abas de Preventivas"></div>
+<div class="rail-fly" id="railFly" role="menu" aria-label="Sub-abas de Preventivas"></div><div class="rail-fly" id="railFly2" role="menu" aria-label="Sub-abas de Ferramentas"></div>
 <div class="sum-scrim" id="sumScrim"></div>
 <aside class="sum-drawer" id="sumDrawer" role="dialog" aria-modal="true" aria-labelledby="sumTitle" aria-hidden="true">
   <header class="sum-h"><div><div class="sum-kind" id="sumKind"></div><h2 id="sumTitle"></h2><p id="sumSub"></p></div><button type="button" class="sum-x" id="sumClose" aria-label="Fechar resumo">×</button></header>
@@ -1512,7 +1512,7 @@ const PAGES=[
  {id:'confiab',t:'Confiabilidade',s:'MTBF, MTTR, disponibilidade física e duração das OS',ic:'pulse'},
  {id:'risco',t:'Prioridades',s:'Fila de atenção por veículo: tempo sem manutenção, reincidência, retrabalho e custo',sc:'Fila de atenção por veículo: tempo sem manutenção, reincidência e retrabalho',ic:'alert'},
  {id:'prev',t:'Preventivas',s:'Cronograma de revisões por km: quanto falta, registro das revisões e histórico',ic:'clip'},
- {id:'ferr',t:'Ferramentas',s:'Cadastro e situação das ferramentas da oficina',ic:'toolbox',g:'fer'},
+ {id:'ferr',t:'Cadastro de ferramentas',c:'Cadastro',s:'Cadastro e situação das ferramentas da oficina',ic:'toolbox',g:'fer'},
  {id:'cau',t:'Cautela',s:'Termo de cautela para impressão e assinatura',ic:'signdoc',g:'fer'},
  {id:'mov',t:'Entrega e devolução',c:'Entrega e devolução',s:'Quem entregou, quem recebeu, quando e histórico',ic:'swap',g:'fer'},
  {id:'dados',t:'Dados e critérios',c:'Dados',s:'Importação da planilha e regras de cálculo',ic:'upload',g:'sis'}
@@ -2533,10 +2533,11 @@ let TREE_OPEN=null;// null = segue a aba atual (aberta quando Preventivas está 
 const subsPrev=()=>(PV2&&PV2.SUBS)||[];
 const treeAberta=()=>TREE_OPEN==null?PAGE==='prev':TREE_OPEN;
 // v4.9: trilha da barra superior (AnalisOS › aba › sub-aba de Preventivas); roda junto com markNav
-function hbCrumbs(){const p=PAGES.find(x=>x.id===PAGE);if(!p)return;$('#hbCrumbPg').textContent=NAV_NOME[p.id]||p.t;
-  const cs=$('#hbCrumbSub'),sb=PAGE==='prev'&&typeof PV2!=='undefined'&&PV2?subsPrev().find(s=>s.id===PV2.SUB):null;cs.hidden=!sb;if(sb)cs.querySelector('b').textContent=sb.t}
+function hbCrumbs(){const p=PAGES.find(x=>x.id===PAGE);if(!p)return;$('#hbCrumbPg').textContent=p.g==='fer'?'Ferramentas':(NAV_NOME[p.id]||p.t);
+  const cs=$('#hbCrumbSub'),sb=p.g==='fer'?{t:p.t}:PAGE==='prev'&&typeof PV2!=='undefined'&&PV2?subsPrev().find(s=>s.id===PV2.SUB):null;cs.hidden=!sb;if(sb)cs.querySelector('b').textContent=sb.t}
 function markNav(){hbCrumbs();$$('#nav button[data-id]').forEach(b=>{const on=b.dataset.id===PAGE;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false')});
-  const tr=$('#nav .rail-tree');if(!tr)return;const ab=treeAberta();tr.classList.toggle('open',ab);tr.querySelector('.tree-hd').setAttribute('aria-expanded',String(ab));
+  markFer();
+  const tr=$('#nav .rail-tree[data-tree="prev"]');if(!tr)return;const ab=treeAberta();tr.classList.toggle('open',ab);tr.querySelector('.tree-hd').setAttribute('aria-expanded',String(ab));
   const sb=PV2?PV2.SUB:'';$$('#nav [data-sub],#railFly [data-sub]').forEach(b=>{const on=PAGE==='prev'&&b.dataset.sub===sb;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false')});
   const n=PV2?PV2.badge():'',cnt=n?`<span class="cnt" title="Revisões atrasadas ou de prioridade alta">${n}</span>`:'';
   $$('#nav .tree-hd .cnt,#nav [data-sub="cron"] .cnt,#railFly [data-sub="cron"] .cnt').forEach(e=>e.remove());
@@ -2544,21 +2545,35 @@ function markNav(){hbCrumbs();$$('#nav button[data-id]').forEach(b=>{const on=b.
 function buildNav(){
   $('#nav').innerHTML=GRUPOS.map(g=>{const it=PAGES.filter(p=>(p.g||'an')===g.id&&podeVer(p.id));if(!it.length)return'';
     return`<div class="rail-grp" data-grp="${g.id}">${it.map(p=>{const n=NAV_NOME[p.id]||p.t;
-      if(p.id==='prev'&&subsPrev().length)return`<div class="rail-tree"><button type="button" class="tree-hd" data-id="prev" title="${n}" aria-expanded="false">${svg(p.ic)}<span class="rail-lb">${n}</span><svg class="tree-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      if(p.g==='fer')return p.id===it[0].id?`<div class="rail-tree" data-tree="fer"><button type="button" class="tree-hd" data-ft="fer" title="Ferramentas" aria-expanded="false">${svg('toolbox')}<span class="rail-lb">Ferramentas</span><svg class="tree-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="tree-sub"><div>${it.map(s=>`<button type="button" data-fsub="${s.id}" title="${esc(s.t)}"><span class="rail-lb">${esc(s.t)}</span></button>`).join('')}</div></div></div>`:'';
+      if(p.id==='prev'&&subsPrev().length)return`<div class="rail-tree" data-tree="prev"><button type="button" class="tree-hd" data-id="prev" title="${n}" aria-expanded="false">${svg(p.ic)}<span class="rail-lb">${n}</span><svg class="tree-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="tree-sub"><div>${subsPrev().map(s=>`<button type="button" data-sub="${s.id}" title="${s.t}"><span class="rail-lb">${s.t}</span></button>`).join('')}</div></div></div>`;
       return`<button type="button" data-id="${p.id}" title="${n}">${svg(p.ic)}<span class="rail-lb">${n}</span></button>`}).join('')}</div>`}).join('');
   $('#railFly').innerHTML=`<h4>Preventivas</h4>${subsPrev().map(s=>`<button type="button" role="menuitem" data-sub="${s.id}">${svg(s.ic)}<span>${s.t}</span></button>`).join('')}`;
+  const fi=PAGES.filter(p=>p.g==='fer'&&podeVer(p.id));$('#railFly2').innerHTML=`<h4>Ferramentas</h4>${fi.map(s=>`<button type="button" role="menuitem" data-fsub="${s.id}">${svg(s.ic)}<span>${esc(s.t)}</span></button>`).join('')}`;
   $$('#nav button[data-id]').forEach(b=>b.onclick=()=>b.dataset.id==='prev'?navPrev(b):go(b.dataset.id));
+  $$('#nav [data-fsub],#railFly2 [data-fsub]').forEach(b=>b.onclick=()=>{flyClose();FT_OPEN=null;go(b.dataset.fsub)});
+  $$('#nav .tree-hd[data-ft]').forEach(b=>b.onclick=()=>navFer(b));
   $$('#nav [data-sub],#railFly [data-sub]').forEach(b=>b.onclick=()=>{flyClose();TREE_OPEN=null;PV2.sub(b.dataset.sub)});
   markNav()}
+let FT_OPEN=null;// Ferramentas: null = segue a aba atual (aberta quando uma sub-aba está na tela)
+const emFer=()=>(PAGES.find(x=>x.id===PAGE)||{}).g==='fer';
+const ferAberta=()=>FT_OPEN==null?emFer():FT_OPEN;
+function markFer(){const tr=$('#nav .rail-tree[data-tree="fer"]');if(!tr)return;const ab=ferAberta();tr.classList.toggle('open',ab);const hd=tr.querySelector('.tree-hd');hd.setAttribute('aria-expanded',String(ab));hd.classList.toggle('active',emFer());
+  $$('#nav [data-fsub],#railFly2 [data-fsub]').forEach(b=>{const on=b.dataset.fsub===PAGE;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false')})}
+function navFer(b){const first=(PAGES.find(p=>p.g==='fer'&&podeVer(p.id))||{}).id;
+  if(trilhoRecolhido()){const fl=$('#railFly2');if(fl.classList.contains('on')){flyClose();return}
+    $('#railFly').classList.remove('on');fl.style.top=Math.max(b.getBoundingClientRect().top-1,0)+'px';fl.classList.add('on');if(!emFer())go(first);return}
+  if(!emFer()){FT_OPEN=null;go(first);return}
+  FT_OPEN=!ferAberta();markFer()}
 const trilhoRecolhido=()=>!document.body.classList.contains('menu-ab')&&!matchMedia('(max-width:980px)').matches;
 function navPrev(b){
   if(trilhoRecolhido()){const fl=$('#railFly');if(fl.classList.contains('on')){flyClose();return}
-    fl.style.top=Math.max(b.getBoundingClientRect().top-1,0)+'px';fl.classList.add('on');if(PAGE!=='prev')go('prev');return}
+    $('#railFly2').classList.remove('on');fl.style.top=Math.max(b.getBoundingClientRect().top-1,0)+'px';fl.classList.add('on');if(PAGE!=='prev')go('prev');return}
   if(PAGE!=='prev'){TREE_OPEN=null;go('prev');return}
   TREE_OPEN=!treeAberta();markNav()}
-function flyClose(){const fl=$('#railFly');if(fl)fl.classList.remove('on')}
-document.addEventListener('click',e=>{if($('#railFly').classList.contains('on')&&!e.target.closest('#railFly,.tree-hd'))flyClose()});
+function flyClose(){$$('.rail-fly').forEach(f=>f.classList.remove('on'))}
+document.addEventListener('click',e=>{if($('.rail-fly.on')&&!e.target.closest('.rail-fly,.tree-hd'))flyClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')flyClose()});
 function navClose(){document.body.classList.remove('nav-open')}
 function menuAberto(ab,salvar){document.body.classList.toggle('menu-ab',ab);flyClose();
