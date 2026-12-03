@@ -220,6 +220,14 @@ body.no-abs .abs-only{display:none!important}
 .ov-vazio{padding:22px 16px;text-align:center;font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);background:var(--surface-2)}
 .ov-vazio b{display:block;color:var(--ink-2);font-size:13px;margin-bottom:4px}
 .ov-col{display:flex;flex-direction:column;gap:14px;min-width:0;align-self:start}
+/* v5.2: valor/hora por funcionário */
+.vh-ov{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px}
+.vh-box{width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--surface,#1b1c1f);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;box-shadow:0 20px 60px -10px #000}
+.vh-hd{display:flex;align-items:flex-start;gap:12px;padding:16px 18px 10px}.vh-hd h3{margin:0;font-size:15px}.vh-hd p{margin:3px 0 0;font-size:12px;color:var(--muted)}.vh-x{margin-left:auto}
+.vh-tb{padding:0 18px 10px}.vh-tb .inp{width:100%}
+.vh-bd{overflow:auto;padding:0 18px}.vh-bd table{width:100%;border-collapse:collapse;font-size:13px}.vh-bd th{position:sticky;top:0;background:var(--surface,#1b1c1f);text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 6px}
+.vh-bd td{padding:6px;border-top:1px solid var(--line,rgba(255,255,255,.07))}.vh-bd .n{text-align:right;font-variant-numeric:tabular-nums}.vh-bd .inp{width:104px;text-align:right}
+.vh-ft{display:flex;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line,rgba(255,255,255,.1));font-size:12.5px;color:var(--muted)}.vh-ft b{color:var(--ink)}.vh-ft .btn{margin-left:auto}
 /* v5.1: manutenção por tipo — divisão inferior do card de custo */
 .tp-sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line,rgba(255,255,255,.1))}
 .cost-only+.tp-sec{margin-top:18px}
@@ -1088,7 +1096,7 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
   <section class="page" data-page="custos">
     <div class="cs-bar"><p id="csNote">Custo de peças = saídas do estoque com destino a um veículo. Entradas (compras para o estoque) não entram no custo por veículo.</p>
       <div class="cs-ctl"><div class="cs-modo abs-only"><span>Custo considerado</span><div class="mseg" id="csModo" role="group" aria-label="Custo considerado nos gráficos"><button type="button" data-m="total">Total</button><button type="button" data-m="pecas">Manutenção</button><button type="button" data-m="comb">Combustível</button></div></div>
-      <label class="cs-vh" title="Opcional: soma a mão de obra (horas-homem × valor da hora) ao custo de peças">Valor da hora de oficina <span>R$</span><input class="inp sm" id="csVh" type="number" min="0" step="1" placeholder="0"></label></div></div>
+      <label class="cs-vh" title="Valor da hora usado para quem não tem valor próprio cadastrado. A mão de obra (horas apontadas × valor/hora) entra no custo.">Valor padrão da hora <span>R$</span><input class="inp sm" id="csVh" type="number" min="0" step="1" placeholder="0"></label><button class="btn sm" id="vhBtn" type="button" title="Cadastrar o valor/hora de cada funcionário">Valor/hora por funcionário</button></div></div>
     <div id="csAviso"></div>
     <div class="grid c2">
       <div class="card full abs-only" data-part="Gráficos"><div class="card-h"><div><h3 id="csMesT">Custo por mês: manutenção × combustível</h3><p id="csMesSub">Peças do estoque, diesel e ARLA do tanque próprio</p></div></div><div class="cw"><canvas id="csMes"></canvas></div></div>
@@ -1755,17 +1763,24 @@ async function importAbs(file,prod){const st=$('#absStatus_'+prod);st.style.colo
   }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'')}}
 // valor da hora de oficina (opcional): soma mão de obra ao custo de peças
 let VH=+(ls.get('pm-vh')||0)||0;
+// v5.2: valor/hora por funcionário (VHT); quem não tem valor próprio usa o valor padrão (VH)
+let VHT={};try{VHT=JSON.parse(ls.get('pm-vht')||'{}')||{}}catch(e){VHT={}}
+const rateOf=k=>VHT[k]>0?VHT[k]:VH;
+const MO_ON=()=>VH>0||Object.values(VHT).some(v=>v>0);
+function moRows(O){if(!MO_ON())return[];const r=[];for(const o of O){let v=0;for(const k of o.k)v+=(o.km[k]||0)/60*rateOf(k);if(v>0)r.push({p:o.p,d:o.d,v,prod:'mo',os:o.n})}return r}
+let CS_MO=[];
 function custoPor(E,keyFn){const m=new Map();for(const e of E){const k=keyFn(e);if(!m.has(k))m.set(k,{k,v:0,n:0,q:0,os:new Set(),pl:new Set()});const x=m.get(k);x.v+=e.v;x.n++;x.q+=e.q;if(e.os)x.os.add(e.os);if(e.p)x.pl.add(e.p)}return[...m.values()].sort((a,b)=>b.v-a.v)}
 // v4.6: custo em três parcelas por chave — peças (estoque), diesel e ARLA (abastecimentos)
-function custo3(E,A,keyFn){const m=new Map(),g=k=>{if(!m.has(k))m.set(k,{k,pecas:0,diesel:0,arla:0,n:0,pl:new Set(),os:new Set()});return m.get(k)};
+function custo3(E,A,keyFn){const m=new Map(),g=k=>{if(!m.has(k))m.set(k,{k,pecas:0,diesel:0,arla:0,mo:0,n:0,pl:new Set(),os:new Set()});return m.get(k)};
   for(const e of E){const x=g(keyFn(e));x.pecas+=e.v;x.n++;if(e.p)x.pl.add(e.p);if(e.os)x.os.add(e.os)}
   for(const a of A){const x=g(keyFn(a));x[a.prod]+=a.v;if(a.p)x.pl.add(a.p)}
   return[...m.values()]}
 // "Custo considerado" na aba Custos: total (peças + combustível), só manutenção (peças) ou só combustível
 let CS_MODO=['total','pecas','comb'].includes(ls.get('pm-cs-modo'))?ls.get('pm-cs-modo'):'total';
-const CS_SER=[{k:'pecas',l:'Peças',c:()=>css('--s1')},{k:'diesel',l:'Diesel',c:()=>css('--s3')},{k:'arla',l:'ARLA',c:()=>css('--s2')}];
+const CS_SER=[{k:'pecas',l:'Peças',c:()=>css('--s1')},{k:'diesel',l:'Diesel',c:()=>css('--s3')},{k:'arla',l:'ARLA',c:()=>css('--s2')},{k:'mo',l:'Mão de obra',c:()=>'#a78bfa'}];
 const CS_MODO_TXT={total:'Peças, diesel e ARLA',pecas:'Peças aplicadas',comb:'Diesel e ARLA'};
-const csSel=()=>!ABS.rows.length||CS_MODO==='pecas'?['pecas']:CS_MODO==='comb'?['diesel','arla']:['pecas','diesel','arla'];
+const csTxtUp=()=>{const m=MO_ON();CS_MODO_TXT.total=m?'Peças, mão de obra, diesel e ARLA':'Peças, diesel e ARLA';CS_MODO_TXT.pecas=m?'Peças e mão de obra':'Peças aplicadas'};
+const csSel=()=>{const mo=MO_ON()?['mo']:[];return!ABS.rows.length||CS_MODO==='pecas'?['pecas',...mo]:CS_MODO==='comb'?['diesel','arla']:['pecas',...mo,'diesel','arla']};
 const csVal=x=>csSel().reduce((s,k)=>s+(x[k]||0),0);
 // série no tempo com granularidade automática: semana quando o período cobre até ~10 semanas, senão mês
 function semanaDe(d){const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)}
@@ -2286,7 +2301,7 @@ function renderRiskTable(){const t=T();
 /* ---------- CUSTOS (base de estoque) ---------- */
 let CS_VEH=[],CS_OS=[];
 R_.custos=f=>{const E=f.E,ct=sumBy(E,e=>e.v),comOS=E.filter(e=>e.os),semOS=E.filter(e=>!e.os);
-  $('#csVh').value=VH||'';
+  $('#csVh').value=VH||'';csTxtUp();
   if(!EST.rows.length){$('#csAviso').innerHTML='<div class="card"><div class="pv-empty"><b>Base de estoque não carregada</b>Importe a planilha de Movimentações de Estoque em Dados e critérios para ver os custos.</div></div>';return}
   $('#csAviso').innerHTML='';
   document.body.classList.toggle('no-abs',!ABS.rows.length);
@@ -2297,7 +2312,7 @@ R_.custos=f=>{const E=f.E,ct=sumBy(E,e=>e.v),comOS=E.filter(e=>e.os),semOS=E.fil
   const cv=custoPor(E.filter(e=>e.p),e=>e.p);
   const EV=E.filter(e=>e.p);// saídas para pessoas (sem veículo) ficam fora dos gráficos por veículo
   // v4.6: gráficos por veículo, tipo, proprietário e marca empilham peças, diesel e ARLA conforme o "Custo considerado"
-  const sel=csSel(),ser=CS_SER.filter(s=>sel.includes(s.k)),A=ABS.rows.length?f.A:[];
+  const sel=csSel(),ser=CS_SER.filter(s=>sel.includes(s.k)),MO=moRows(f.O),A=[...(ABS.rows.length?f.A:[]),...MO];CS_MO=MO;
   const grp=keyFn=>custo3(sel.includes('pecas')?EV:[],sel.some(k=>k!=='pecas')?A:[],keyFn).map(x=>(x.val=csVal(x),x)).filter(x=>x.val>0).sort((a,b)=>b.val-a.val);
   const draw=(id,arr,o)=>stack(id,arr.map(x=>x.k),ser.map(s=>({label:s.l,color:s.c(),data:arr.map(x=>Math.round(x[s.k]))})),{horizontal:true,vlFmt:brlK,valTick:v=>brlK(v),tip:stackTip(arr,ser,o.extra),...o});
   const nomeModo=CS_MODO_TXT[ABS.rows.length?CS_MODO:'pecas'];
@@ -2322,7 +2337,7 @@ R_.custos=f=>{const E=f.E,ct=sumBy(E,e=>e.v),comOS=E.filter(e=>e.os),semOS=E.fil
   hbar('csIn',ein.slice(0,15).map(x=>x.k),ein.slice(0,15).map(x=>Math.round(x.v)),{label:'Compras',vlFmt:brlK,valTick:v=>brlK(v),trunc:30,tip:{label:c=>' '+brl(ein[c.dataIndex].v,2)}});
   // tabelas
   // tabela: todas as placas com peças ou combustível no período (v4.6: colunas de diesel, ARLA e total)
-  CS_VEH=custo3(EV,A,e=>e.p).map(x=>{const o=byP.get(x.k)||{os:0,h:0};return{p:x.k,tipo:tipoOf(x.k),mm:VEH.get(x.k)?`${marcaOf(x.k)} ${VEH.get(x.k).modelo}`:SEM_CAD,prop:propOf(x.k),os:o.os,osE:x.os.size,h:o.h,v:x.pecas,itens:x.n,mo:VH*o.h,di:x.diesel,ar:x.arla,tot:x.pecas+VH*o.h+x.diesel+x.arla}}).sort((a,b)=>b.tot-a.tot);
+  CS_VEH=custo3(EV,A,e=>e.p).map(x=>{const o=byP.get(x.k)||{os:0,h:0};return{p:x.k,tipo:tipoOf(x.k),mm:VEH.get(x.k)?`${marcaOf(x.k)} ${VEH.get(x.k).modelo}`:SEM_CAD,prop:propOf(x.k),os:o.os,osE:x.os.size,h:o.h,v:x.pecas,itens:x.n,mo:x.mo,di:x.diesel,ar:x.arla,tot:x.pecas+x.mo+x.diesel+x.arla}}).sort((a,b)=>b.tot-a.tot);
   const osI=new Map();RAW.os.forEach(o=>osI.set(o.n,o));const cos=custoPor(comOS,e=>e.os);
   CS_OS=cos.map(x=>{const o=osI.get(x.k),pe=[...x.pl][0]||'';return{n:x.k,d:o?o.d:E.find(e=>e.os===x.k).d,p:o?o.p:pe,pe,svc:o?Object.keys(o.t):[],h:o?o.h/60:null,itens:x.n,v:x.v,sit:!o?'Sem apontamento na base de OS':(o.p!==pe&&pe)?'Placa diferente no estoque ('+pe+')':'OK'}});
   renderCsTable();renderCsOsTable();
@@ -2336,20 +2351,20 @@ R_.custos=f=>{const E=f.E,ct=sumBy(E,e=>e.v),comOS=E.filter(e=>e.os),semOS=E.fil
   $('#csQual').innerHTML=`<div class="table-wrap" style="max-height:none"><table><thead><tr><th>Ponto</th><th class="n">Qtd.</th><th class="n">Valor</th><th>Exemplos</th></tr></thead><tbody>${Q.map(q=>`<tr><td><b>${q[0]}</b></td><td class="n">${num(q[1])}</td><td class="n">${q[2]}</td><td style="white-space:normal;font-size:12px;color:var(--ink-2)">${q[3]||'—'}</td></tr>`).join('')}</tbody></table></div>`;
 };
 SORT_RENDER.csRows=()=>renderCsTable();SORT_RENDER.csOsRows=()=>renderCsOsTable();
-function renderCsTable(){const q=normTxt($('#csQ').value),cb=ABS.rows.length>0,tot=VH||cb;
-  $('#csVehH').innerHTML=`<tr><th>Placa</th><th>Tipo</th><th>Marca / Modelo</th><th>Proprietário</th><th class="n">OS</th><th class="n">Horas-homem</th><th class="n">Itens</th><th class="n">Peças (R$)</th>${VH?'<th class="n">Mão de obra (R$)</th>':''}${cb?'<th class="n">Diesel (R$)</th><th class="n">ARLA (R$)</th>':''}${tot?'<th class="n">Total (R$)</th>':''}<th class="n">Peças por OS</th></tr>`;
+function renderCsTable(){const q=normTxt($('#csQ').value),cb=ABS.rows.length>0,tot=MO_ON()||cb;
+  $('#csVehH').innerHTML=`<tr><th>Placa</th><th>Tipo</th><th>Marca / Modelo</th><th>Proprietário</th><th class="n">OS</th><th class="n">Horas-homem</th><th class="n">Itens</th><th class="n">Peças (R$)</th>${MO_ON()?'<th class="n">Mão de obra (R$)</th>':''}${cb?'<th class="n">Diesel (R$)</th><th class="n">ARLA (R$)</th>':''}${tot?'<th class="n">Total (R$)</th>':''}<th class="n">Peças por OS</th></tr>`;
   const L=CS_VEH.filter(x=>!q||normTxt([x.p,x.tipo,x.mm,x.prop].join(' ')).includes(q));
-  const rows=sortRows('csRows',L,[x=>x.p,x=>x.tipo,x=>x.mm,x=>x.prop,x=>x.os,x=>x.h,x=>x.itens,x=>x.v].concat(VH?[x=>x.mo]:[]).concat(cb?[x=>x.di,x=>x.ar]:[]).concat(tot?[x=>x.tot]:[]).concat([x=>x.osE?x.v/x.osE:null]));
+  const rows=sortRows('csRows',L,[x=>x.p,x=>x.tipo,x=>x.mm,x=>x.prop,x=>x.os,x=>x.h,x=>x.itens,x=>x.v].concat(MO_ON()?[x=>x.mo]:[]).concat(cb?[x=>x.di,x=>x.ar]:[]).concat(tot?[x=>x.tot]:[]).concat([x=>x.osE?x.v/x.osE:null]));
   const z=v=>v?brl(v,2):'<span class="nd">—</span>';
-  $('#csRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-p="${x.p}">${x.p}</span></td><td class="mm-cell">${esc(x.tipo)}</td><td class="mm-cell">${esc(x.mm)}</td><td class="mm-cell">${esc(x.prop)}</td><td class="n">${num(x.os)}</td><td class="n">${fmtH(x.h)}</td><td class="n">${num(x.itens)}</td><td class="n">${tot?z(x.v):`<b>${brl(x.v,2)}</b>`}</td>${VH?`<td class="n">${brl(x.mo,2)}</td>`:''}${cb?`<td class="n">${z(x.di)}</td><td class="n">${z(x.ar)}</td>`:''}${tot?`<td class="n"><b>${brl(x.tot,2)}</b></td>`:''}<td class="n">${x.osE?brl(x.v/x.osE):'—'}</td></tr>`).join(''):`<tr><td colspan="${9+(VH?1:0)+(cb?2:0)+(tot?1:0)}" class="empty">Nenhum veículo com custo no filtro.</td></tr>`;
+  $('#csRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-p="${x.p}">${x.p}</span></td><td class="mm-cell">${esc(x.tipo)}</td><td class="mm-cell">${esc(x.mm)}</td><td class="mm-cell">${esc(x.prop)}</td><td class="n">${num(x.os)}</td><td class="n">${fmtH(x.h)}</td><td class="n">${num(x.itens)}</td><td class="n">${tot?z(x.v):`<b>${brl(x.v,2)}</b>`}</td>${MO_ON()?`<td class="n">${brl(x.mo,2)}</td>`:''}${cb?`<td class="n">${z(x.di)}</td><td class="n">${z(x.ar)}</td>`:''}${tot?`<td class="n"><b>${brl(x.tot,2)}</b></td>`:''}<td class="n">${x.osE?brl(x.v/x.osE):'—'}</td></tr>`).join(''):`<tr><td colspan="${9+(MO_ON()?1:0)+(cb?2:0)+(tot?1:0)}" class="empty">Nenhum veículo com custo no filtro.</td></tr>`;
   $('#csCount').textContent=`${num(rows.length)} veículos · ${brl(sumBy(rows,x=>x.v),2)} em peças`+(cb?` · ${brl(sumBy(rows,x=>x.di+x.ar),2)} em combustível · ${brl(sumBy(rows,x=>x.tot),2)} no total`:'');
-  EXPORT.custos=()=>['custo_por_veiculo',['Placa','Tipo','Marca/Modelo','Proprietário','OS','Horas-homem','Itens','Peças (R$)'].concat(VH?['Mão de obra (R$)']:[]).concat(cb?['Diesel (R$)','ARLA (R$)']:[]).concat(tot?['Total (R$)']:[]).concat(['Peças por OS (R$)']),
-    rows.map(x=>[x.p,x.tipo,x.mm,x.prop,x.os,dec(x.h),x.itens,dec(x.v,2)].concat(VH?[dec(x.mo,2)]:[]).concat(cb?[dec(x.di,2),dec(x.ar,2)]:[]).concat(tot?[dec(x.tot,2)]:[]).concat([x.osE?dec(x.v/x.osE,2):'']))]}
+  EXPORT.custos=()=>['custo_por_veiculo',['Placa','Tipo','Marca/Modelo','Proprietário','OS','Horas-homem','Itens','Peças (R$)'].concat(MO_ON()?['Mão de obra (R$)']:[]).concat(cb?['Diesel (R$)','ARLA (R$)']:[]).concat(tot?['Total (R$)']:[]).concat(['Peças por OS (R$)']),
+    rows.map(x=>[x.p,x.tipo,x.mm,x.prop,x.os,dec(x.h),x.itens,dec(x.v,2)].concat(MO_ON()?[dec(x.mo,2)]:[]).concat(cb?[dec(x.di,2),dec(x.ar,2)]:[]).concat(tot?[dec(x.tot,2)]:[]).concat([x.osE?dec(x.v/x.osE,2):'']))]}
 /* v4.6: combustível — gráfico mensal (peças × diesel × ARLA), preço do litro, tanque e tabela por veículo */
 let CS_CB=[];
-function renderComb(f,EV){const t=T(),A=f.A,sel=csSel(),ser=CS_SER.filter(s=>sel.includes(s.k));
+function renderComb(f,EV){const t=T(),A=[...f.A,...CS_MO],sel=csSel(),ser=CS_SER.filter(s=>sel.includes(s.k));
   // custo no tempo: mês (ou semana, quando o período cobre até ~10 semanas)
-  const ck=chaveTempo([...EV.map(e=>e.d),...A.map(a=>a.d)]),m=new Map(),g=k=>{if(!m.has(k))m.set(k,{k,pecas:0,diesel:0,arla:0});return m.get(k)};
+  const ck=chaveTempo([...EV.map(e=>e.d),...A.map(a=>a.d)]),m=new Map(),g=k=>{if(!m.has(k))m.set(k,{k,pecas:0,diesel:0,arla:0,mo:0});return m.get(k)};
   if(sel.includes('pecas'))f.E.forEach(e=>{g(ck.key(e.d)).pecas+=e.v});
   A.forEach(a=>{if(sel.includes(a.prod))g(ck.key(a.d))[a.prod]+=a.v});
   const ms=[...m.values()].sort((a,b)=>a.k<b.k?-1:1);ms.forEach(x=>x.val=csVal(x));
@@ -2392,6 +2407,24 @@ function renderCsOsTable(){const q=normTxt($('#csOsQ').value);
   $('#csOsCount').textContent=`${num(rows.length)} OS · ${brl(sumBy(rows,x=>x.v),2)}`;
   EXPORT.custos_os=()=>['custo_por_os',['OS','Data','Placa','Serviços','Horas','Itens','Peças (R$)','Situação'],rows.map(x=>[x.n,fmtDate(x.d),x.p,x.svc.join(' | '),x.h!=null?dec(x.h,1):'',x.itens,dec(x.v,2),x.sit])]}
 $('#csQ').addEventListener('input',()=>renderCsTable());$('#csOsQ').addEventListener('input',()=>renderCsOsTable());
+// v5.2: valor/hora por funcionário
+function vhSave(k,v){if(v>0)VHT[k]=v;else delete VHT[k];ls.set('pm-vht',JSON.stringify(VHT));
+  if(SB_ON)(v>0?SB.req('valor_hora',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({tecnico:k,valor:v})}):SB.req('valor_hora?tecnico=eq.'+encodeURIComponent(k),{method:'DELETE'})).catch(e=>{const s=$('#vhSt');if(s){s.style.color='var(--crit)';s.textContent='Não gravou no Supabase: '+e.message}})}
+function vhOpen(){const tot=new Map();for(const o of RAW.os||[])for(const k of o.k)tot.set(k,(tot.get(k)||0)+(o.km[k]||0));
+  const nomes=[...new Set([...tot.keys(),...Object.keys(VHT)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const ov=document.createElement('div');ov.className='vh-ov';
+  ov.innerHTML=`<div class="vh-box" role="dialog" aria-label="Valor/hora por funcionário"><div class="vh-hd"><div><h3>Valor/hora por funcionário</h3><p>Horas apontadas × valor/hora = mão de obra, que entra no custo. Quem ficar em branco usa o valor padrão${VH?` (R$ ${dec(VH,2)})`:' (não definido)'}.</p></div><button class="btn sm vh-x" type="button" data-x>Fechar</button></div>
+    <div class="vh-tb"><input class="inp" id="vhQ" placeholder="Buscar funcionário…"></div>
+    <div class="vh-bd"><table><thead><tr><th>Funcionário</th><th class="n">Horas apontadas</th><th class="n">R$ / hora</th><th class="n">Custo</th></tr></thead><tbody>${nomes.map(k=>`<tr data-k="${esc(k)}"><td>${esc(k)}</td><td class="n">${fmtH((tot.get(k)||0)/60)}</td><td class="n"><input class="inp sm" type="number" min="0" step="0.01" inputmode="decimal" value="${VHT[k]||''}" placeholder="${VH||'—'}"></td><td class="n" data-c>${brl(((tot.get(k)||0)/60)*rateOf(k),2)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="vh-ft"><span id="vhSt">Gravado ao sair do campo.</span><span>Custo total na base: <b id="vhTot"></b></span><button class="btn" type="button" data-x>Concluir</button></div></div>`;
+  document.body.appendChild(ov);
+  const calc=()=>{let t=0;ov.querySelectorAll('tbody tr').forEach(tr=>{const k=tr.dataset.k,c=((tot.get(k)||0)/60)*rateOf(k);t+=c;tr.querySelector('[data-c]').textContent=brl(c,2)});ov.querySelector('#vhTot').textContent=brl(t,2)};calc();
+  const fechar=()=>{ov.remove();destroyAll();renderAll()};
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]'))fechar()});
+  ov.addEventListener('change',e=>{const i=e.target.closest('tbody input');if(!i)return;vhSave(i.closest('tr').dataset.k,Math.max(0,+i.value||0));ov.querySelector('#vhSt').style.color='';ov.querySelector('#vhSt').textContent='Gravado.';calc()});
+  ov.querySelector('#vhQ').addEventListener('input',e=>{const q=normTxt(e.target.value);ov.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!!q&&!normTxt(tr.dataset.k).includes(q))});
+  ov.querySelector('#vhQ').focus()}
+$('#vhBtn').addEventListener('click',vhOpen);
 $('#csVh').addEventListener('change',e=>{VH=Math.max(0,+e.target.value||0);ls.set('pm-vh',String(VH));destroyAll();renderAll()});
 
 /* ---------- Versões ---------- */
@@ -3465,6 +3498,7 @@ async function startOnline(){SB.load();if(!SB.sess){gate('login');return}
       if(sv.length)anexarTipos(osB,sv.map(servFromDb))}catch(e){console.warn('os_servicos indisponível (rode a migration v4.8):',e.message)}
     loadRaw(osB,{fonte:cO?cO.arquivo:'Supabase',quando:cO?fmtTs(cO.feito_em):'—',linhas:os.length});
     $('#importStatus').textContent=`Base do Supabase: ${cO?cO.arquivo:''} · atualizada em ${cO?fmtTs(cO.feito_em):'—'}`;
+    if(podeVer('custos'))try{const vt=await SB.todos('valor_hora?select=tecnico,valor&order=tecnico');VHT=Object.fromEntries(vt.map(r=>[r.tecnico,+r.valor]));ls.set('pm-vht',JSON.stringify(VHT))}catch(e){console.warn('valor_hora indisponível:',e.message)}
     if(podeVer('prev'))await PV2.carregar();applyRole();gateHide();go(ls.get('pm-page')||'overview');
   }catch(err){if(!SB.sess)gate('login',err.message,'err');else gate('erro','Não foi possível carregar: '+err.message,'err')}}
 function applyRole(){const adm=isAdmin();document.body.classList.toggle('ro',!adm);aplicarAbas();
