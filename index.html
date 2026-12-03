@@ -1073,7 +1073,6 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
       <div class="card"><div class="card-h"><div><h3>Horas apontadas hoje por colaborador</h3><p id="ovHojeSub">—</p></div><span class="tag" id="ovHojeTag">Hoje</span></div>
         <div class="cw" id="ovHojeW"><canvas id="ovHoje"></canvas></div><div class="ov-vazio" id="ovHojeVazio" hidden></div><div class="ov-sem" id="ovHojeSem" hidden></div></div>
       <div class="card cost-only"><div class="card-h"><div><h3>Veículos com maior custo de peças</h3><p>Todas as placas com saída do estoque · 10 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovCostTop"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>Veículos com mais atendimentos</h3><p>Todas as placas do período · 10 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovTop"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3>Tempo sem manutenção por classificação</h3><p>Dias desde a última OS de cada placa atendida</p></div><span class="tag">Clique para detalhar</span></div>
         <div class="donut-wrap"><div class="donut"><canvas id="ovDonut"></canvas><div class="donut-c"><div><b id="ovDonutTot">0</b><span>veículos</span></div></div></div><div class="legend" id="ovLegend"></div></div></div>
       <div class="card"><div class="card-h"><div><h3>Serviços com mais reincidência</h3><p>Nº de placas com o mesmo serviço repetido</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovTasks"></canvas></div></div>
@@ -2004,7 +2003,6 @@ R_.overview=f=>{
   $('#ovCostT').textContent=kt.wk?'Custo de peças por semana':'Custo de peças por mês';
   if(verCusto()){bar('ovCost',cks.map(kt.lab),cks.map(k=>Math.round(cK.get(k))),{label:'Custo de peças',vlFmt:brlK,valTick:v=>brlK(v),tip:{label:c=>' '+brl(c.raw)}});
   paged('ovCostTop',cv,10,top=>hbar('ovCostTop',top.map(x=>x.k),top.map(x=>Math.round(x.v)),{kind:'plate',label:'Custo de peças',vlFmt:brlK,valTick:v=>brlK(v),tip:{label:c=>[' '+brl(top[c.dataIndex].v,2),` ${num(top[c.dataIndex].os.size)} OS · ${num(top[c.dataIndex].n)} itens`]}}),'veículos')}
-  paged('ovTop',V.slice().sort((a,b)=>b.atendimentos-a.atendimentos),10,top=>hbar('ovTop',top.map(v=>v.placa),top.map(v=>v.atendimentos),{kind:'plate',label:'Atendimentos'}),'veículos');
   paged('ovTasks',tasks,10,tt=>hbar('ovTasks',tt.map(x=>x.tarefa),tt.map(x=>x.placas),{kind:'task',label:'Placas com reincidência',trunc:28}),'tipos');
 };
 function donut(V){const t=T(),counts=CLS.map(c=>V.filter(v=>v.classe===c).length),tot=sumBy(counts,x=>x);
