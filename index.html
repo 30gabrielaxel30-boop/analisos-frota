@@ -1426,7 +1426,7 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
     <div class="sum-stats" id="sumStats"></div>
     <div class="sum-actions"><button class="btn" id="sumFilter" type="button">Filtrar o painel por este item</button><button class="btn" id="sumCsv" type="button">Exportar CSV</button></div>
     <h4 class="sum-sec">Ordens de serviço por data</h4>
-    <div class="table-wrap sum-tw"><table class="sum-os"><thead><tr><th>Data</th><th>OS Nº</th><th class="c-pl">Placa</th><th>Serviços e técnicos</th><th class="n" id="sumHrsH">Reparo (h)</th></tr></thead><tbody id="sumOs"></tbody></table></div>
+    <div class="table-wrap sum-tw"><table class="sum-os"><thead><tr><th>Data</th><th>OS Nº</th><th class="c-pl">Placa</th><th>Serviços e técnicos</th><th class="n" id="sumHrsH">Reparo</th></tr></thead><tbody id="sumOs"></tbody></table></div>
     <h4 class="sum-sec" id="sumSec2"></h4>
     <div class="table-wrap sum-tw"><table><thead id="sumT2h"></thead><tbody id="sumT2"></tbody></table></div>
     <h4 class="sum-sec cost-only" id="sumSec3"></h4>
@@ -1927,8 +1927,8 @@ function renderKpis(f){
     ['coin','Custo médio por OS',semEst||!osC?'N/D':brl(sumBy(f.E.filter(e=>e.os),e=>e.v)/osC),'',semEst?'Base de estoque não carregada':`${num(osC)} OS com saída de peças`]]
     // sem acesso aos custos (v4.1): MTBF e horas-homem no lugar dos dois indicadores em R$
     :[['pulse','MTBF',rel.mtbf!=null?dec(rel.mtbf):'N/D',rel.mtbf!=null?'dias':'','Dias rodando entre paradas'],
-    ['users','Horas-homem',num(Math.round(rel.hh)),'h','Soma do tempo de todos os técnicos']]),
-    ['timer','MTTR',rel.mttr!=null?dec(rel.mttr,2):'N/D',rel.mttr!=null?'h':'','Horas de reparo por OS'],
+    ['users','Horas-homem',fmtH(rel.hh),'','Soma do tempo de todos os técnicos']]),
+    ['timer','MTTR',rel.mttr!=null?fmtH(rel.mttr):'N/D','','Horas de reparo por OS'],
     ['gauge','Disponibilidade',rel.av!=null?dec(rel.av):'N/D',rel.av!=null?'%':'',rel.mdt!=null?`Física · ${dec(rel.mdt)} dias parado por parada`:'Física: MTBF ÷ (MTBF + dias parado)']];
   $('#kpis').innerHTML=K.map(k=>`<div class="kpi"><div class="l"><span class="ic ${k[5]||''}">${svg(k[0])}</span>${k[1]}</div><div class="v">${k[2]}${k[3]?`<small>${k[3]}</small>`:''}</div><div class="n" title="${esc(k[4])}">${k[4]}</div></div>`).join('');
 }
@@ -1955,7 +1955,7 @@ function renderHoje(){const{hoje,L,sem}=horasHoje(),tot=sumBy(L,x=>x.min),q=(RAW
   const w=$('#ovHojeW'),vz=$('#ovHojeVazio');w.hidden=!L.length;vz.hidden=!!L.length;
   if(!L.length){if(CH.ovHoje){CH.ovHoje.destroy();delete CH.ovHoje}vz.innerHTML=`<b>Ainda não há horas apontadas hoje (${fmtDate(hoje)}) na base de OS.</b>Elas aparecem aqui assim que a base for atualizada com os apontamentos do dia.`}
   else{w.style.height=Math.max(150,L.length*30+46)+'px';
-    hbar('ovHoje',L.map(x=>x.k),L.map(x=>+(x.min/60).toFixed(2)),{kind:'tech',label:'Horas apontadas',trunc:44,vlFmt:v=>fmtMin(v*60),valTick:v=>dec(v,v%1?1:0)+' h',
+    hbar('ovHoje',L.map(x=>x.k),L.map(x=>+(x.min/60).toFixed(2)),{kind:'tech',label:'Horas apontadas',trunc:44,vlFmt:v=>fmtMin(v*60),valTick:v=>fmtH(v),
       tip:{label:c=>{const x=L[c.dataIndex];return[` ${fmtMin(x.min)} apontadas hoje`,` ${num(x.os.size)} OS · ${num(x.pl.size)} ${x.pl.size===1?'placa':'placas'}`]}}})}
   const s=$('#ovHojeSem');s.hidden=!sem.length||!L.length;if(sem.length&&L.length)s.innerHTML=`<b>Sem apontamento hoje</b> (apontaram nos últimos 30 dias): ${sem.map(esc).join(', ')}`}
 function renderTipos(f){const card=$('#ovTipoCard');if(!card)return;const O=f.O||[];const tem=O.some(o=>o.tp&&o.tp!=='Sem tipo');card.hidden=!tem;if(!tem)return;
@@ -1963,7 +1963,7 @@ function renderTipos(f){const card=$('#ovTipoCard');if(!card)return;const O=f.O|
   const L=[...g].sort((a,b)=>b[1].n-a[1].n),mx=L[0][1].n||1,tot=O.length||1;
   $('#ovTipoBody').innerHTML=L.map(([t,x])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(t)}</b><span>${num(x.n)} OS · ${Math.round(x.n/tot*100)}%</span></div>
     <div style="height:8px;border-radius:4px;background:var(--surface-2);margin:5px 0"><div style="height:8px;border-radius:4px;background:var(--accent,#2563eb);width:${Math.max(2,x.n/mx*100)}%"></div></div>
-    <div style="font-size:11.5px;color:var(--muted)">Reparo médio ${x.n?fmtMin(x.m/x.n):'—'} · pausas ${(x.ph).toFixed(1).replace('.',',')} h · ${num(x.ext)} externas</div></div>`).join('')}
+    <div style="font-size:11.5px;color:var(--muted)">Reparo médio ${x.n?fmtMin(x.m/x.n):'—'} · pausas ${fmtH(x.ph)} · ${num(x.ext)} externas</div></div>`).join('')}
 R_.overview=f=>{
   renderHoje();renderTipos(f);
   const t=T(),V=f.V,pr=new Set(f.R.map(r=>r.placa)).size,tasks=taskAgg(f.R),E=f.E,ct=sumBy(E,e=>e.v);
@@ -1993,7 +1993,7 @@ function donut(V){const t=T(),counts=CLS.map(c=>V.filter(v=>v.classe===c).length
 
 R_.frota=f=>{const V=f.V;
   paged('frRank',V.slice().sort((a,b)=>b.atendimentos-a.atendimentos),15,top=>hbar('frRank',top.map(v=>v.placa),top.map(v=>v.atendimentos),{kind:'plate',label:'Atendimentos'}),'veículos');
-  paged('frHours',V.slice().sort((a,b)=>b.horas-a.horas),15,th=>hbar('frHours',th.map(v=>v.placa),th.map(v=>+v.horas.toFixed(1)),{kind:'plate',label:'Horas-homem',vlFmt:v=>dec(v)+' h',tip:{label:c=>` ${dec(c.raw)} horas-homem`}}),'veículos');
+  paged('frHours',V.slice().sort((a,b)=>b.horas-a.horas),15,th=>hbar('frHours',th.map(v=>v.placa),th.map(v=>+v.horas.toFixed(1)),{kind:'plate',label:'Horas-homem',vlFmt:v=>fmtH(v),tip:{label:c=>` ${fmtH(c.raw)} de horas-homem`}}),'veículos');
   const b=buckets(V.map(v=>v.atendimentos),[['1',1,1],['2–3',2,3],['4–6',4,6],['7–10',7,10],['11–20',11,20],['21–30',21,30],['31+',31,1e9]]);
   bar('frHist',b.map(x=>x.lab),b.map(x=>x.n),{label:'Veículos',tip:{title:c=>`${c[0].label} atendimentos`,label:c=>` ${num(c.raw)} veículos`}});
   // curva de concentração
@@ -2034,7 +2034,7 @@ function renderFrotaTable(){const f=filtered(),q=$('#frQ').value.trim().toUpperC
   const key={atendimentos:v=>v.atendimentos,custo:v=>v.custo,horas:v=>v.horas,tipos:v=>v.tiposReincidentes,dias:v=>v.diasSem}[s];
   const rows=sortRows('frRows',f.V.filter(v=>v.placa.includes(q)||normTxt(v.marca+' '+v.modelo+' '+v.tipo).includes(normTxt(q))).sort((a,b)=>key(b)-key(a)),
     [v=>v.placa,v=>v.marca+' '+v.modelo,v=>v.tipo,v=>v.atendimentos,v=>v.diasComOS,v=>v.horas,v=>v.custo,v=>v.ultima,v=>v.diasSem,v=>clsRank(v.classe),v=>v.tiposReincidentes]);
-  $('#frRows').innerHTML=rows.length?rows.map(v=>`<tr><td><span class="plate" data-p="${v.placa}">${v.placa}</span></td><td class="mm-cell${v.marca===SEM_CAD?' nd':''}">${v.marca===SEM_CAD?SEM_CAD:`<b>${esc(v.marca)}</b> ${esc(v.modelo)}`}</td><td class="mm-cell">${esc(v.tipo)}</td><td class="n">${num(v.atendimentos)}</td><td class="n">${num(v.diasComOS)}</td><td class="n">${dec(v.horas)}</td><td class="n cost-only">${v.custo?brl(v.custo):'<span class="nd">—</span>'}</td><td>${fmtDate(v.ultima)}</td><td class="n">${num(v.diasSem)}</td><td>${badge(v.classe)}</td><td class="n">${num(v.tiposReincidentes)}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">Nenhum veículo encontrado.</td></tr>';
+  $('#frRows').innerHTML=rows.length?rows.map(v=>`<tr><td><span class="plate" data-p="${v.placa}">${v.placa}</span></td><td class="mm-cell${v.marca===SEM_CAD?' nd':''}">${v.marca===SEM_CAD?SEM_CAD:`<b>${esc(v.marca)}</b> ${esc(v.modelo)}`}</td><td class="mm-cell">${esc(v.tipo)}</td><td class="n">${num(v.atendimentos)}</td><td class="n">${num(v.diasComOS)}</td><td class="n">${fmtH(v.horas)}</td><td class="n cost-only">${v.custo?brl(v.custo):'<span class="nd">—</span>'}</td><td>${fmtDate(v.ultima)}</td><td class="n">${num(v.diasSem)}</td><td>${badge(v.classe)}</td><td class="n">${num(v.tiposReincidentes)}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">Nenhum veículo encontrado.</td></tr>';
   $('#frCount').textContent=`${num(rows.length)} veículos`;EXPORT.frota=()=>['veiculos',...semColCusto(['Placa','Marca','Modelo','Tipo','Proprietário','Atendimentos','Dias com OS','Horas-homem','Peças (R$)','Última manutenção','Dias sem manutenção','Classificação','Tipos reincidentes'],rows.map(v=>[v.placa,v.marca,v.modelo,v.tipo,v.prop,v.atendimentos,v.diasComOS,dec(v.horas),dec(v.custo,2),fmtDate(v.ultima),v.diasSem,v.classe,v.tiposReincidentes]),8)]}
 
 R_.aging=f=>{const V=f.V;
@@ -2105,7 +2105,7 @@ function taskStats(O,R){const m=new Map();
 R_.tarefas=f=>{const S=taskStats(f.O,f.R);
   const h=S.slice().sort((a,b)=>b.horas-a.horas),th=sumBy(h,x=>x.horas),top=h.slice(0,15),share=th?sumBy(top.slice(0,5),x=>x.horas)/th*100:0;
   $('#taHoursSub').textContent=`15 por página · ${num(Math.round(th))} h no total · os 5 primeiros somam ${pctf(share,0)}`;
-  paged('taHours',h,15,top=>hbar('taHours',top.map(x=>x.t),top.map(x=>+x.horas.toFixed(1)),{kind:'task',label:'Horas',trunc:30,vlFmt:v=>num(Math.round(v))+' h',tip:{label:c=>` ${dec(c.raw)} h · ${num(top[c.dataIndex].exec)} execuções`}}),'tipos');
+  paged('taHours',h,15,top=>hbar('taHours',top.map(x=>x.t),top.map(x=>+x.horas.toFixed(1)),{kind:'task',label:'Horas',trunc:30,vlFmt:v=>fmtH(v),tip:{label:c=>` ${fmtH(c.raw)} · ${num(top[c.dataIndex].exec)} execuções`}}),'tipos');
   paged('taAvg',S.filter(x=>x.timed>=10).sort((a,b)=>b.media-a.media),15,a=>hbar('taAvg',a.map(x=>x.t),a.map(x=>Math.round(x.media)),{kind:'task',label:'Minutos por execução',trunc:30,vlFmt:v=>num(v)+' min',tip:{label:c=>` ${num(c.raw)} min em média · ${num(a[c.dataIndex].timed)} execuções`}}),'tipos');
   const allT=S.slice().sort((a,b)=>b.exec-a.exec).map(x=>x.t),ms=monthsOf(f.O);
   const idx=new Map();f.O.forEach(o=>{const mm=o.d.slice(0,7);for(const t of Object.keys(o.t)){if(!svcMatch(t))continue;const k=t+'\u0001'+mm;idx.set(k,(idx.get(k)||0)+1)}});
@@ -2117,7 +2117,7 @@ SORT_RENDER.taRows=()=>renderTaskTable();
 function renderTaskTable(){const f=filtered(),q=$('#taQ').value.trim().toUpperCase();
   const rows=sortRows('taRows',taskStats(f.O,f.R).filter(x=>x.t.toUpperCase().includes(q)).sort((a,b)=>b.exec-a.exec),
     [x=>x.t,x=>x.exec,x=>x.placas,x=>x.horas,x=>x.media,x=>x.reinc,x=>x.taxa]);
-  $('#taRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-t="${esc(x.t)}" style="font-weight:600;letter-spacing:0">${esc(x.t)}</span></td><td class="n">${num(x.exec)}</td><td class="n">${num(x.placas)}</td><td class="n">${dec(x.horas)}</td><td class="n">${num(Math.round(x.media))}</td><td class="n">${num(x.reinc)}</td><td><div class="meter"><span><i style="width:${Math.min(100,x.taxa)}%"></i></span><b>${pctf(x.taxa,0)}</b></div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Nenhuma tarefa encontrada.</td></tr>';
+  $('#taRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-t="${esc(x.t)}" style="font-weight:600;letter-spacing:0">${esc(x.t)}</span></td><td class="n">${num(x.exec)}</td><td class="n">${num(x.placas)}</td><td class="n">${fmtH(x.horas)}</td><td class="n">${num(Math.round(x.media))}</td><td class="n">${num(x.reinc)}</td><td><div class="meter"><span><i style="width:${Math.min(100,x.taxa)}%"></i></span><b>${pctf(x.taxa,0)}</b></div></td></tr>`).join(''):'<tr><td colspan="7" class="empty">Nenhuma tarefa encontrada.</td></tr>';
   $('#taCount').textContent=`${num(rows.length)} tipos de manutenção · taxa = placas com reincidência ÷ placas atendidas`;
   EXPORT.tarefas=()=>['tipos_manutencao',['Tipo','Execuções','Placas','Horas','Média (min)','Placas reincidentes','Taxa de reincidência (%)'],rows.map(x=>[x.t,x.exec,x.placas,dec(x.horas),Math.round(x.media),x.reinc,dec(x.taxa)])]}
 
@@ -2135,7 +2135,7 @@ R_.equipe=f=>{const m=new Map();
   if(!S.length){EQ_ROWS=[];['eqOs','eqHours'].forEach(id=>{if(CH[id])CH[id].destroy()});$('#eqHeat').innerHTML='<div class="empty">A base não possui a coluna Técnico.</div>';$('#eqRows').innerHTML='<tr><td colspan="8" class="empty">Sem dados de técnicos.</td></tr>';return}
   paged('eqOs',S.slice().sort((x,y)=>y.os-x.os),15,a=>hbar('eqOs',a.map(x=>x.k),a.map(x=>x.os),{kind:'tech',label:'OS',trunc:26}),'técnicos');
   const bAll=S.slice().sort((x,y)=>y.min-x.min),b=bAll.slice(0,15);
-  paged('eqHours',bAll,15,bb=>hbar('eqHours',bb.map(x=>x.k),bb.map(x=>Math.round(x.min/60)),{kind:'tech',label:'Horas',trunc:26,vlFmt:v=>num(v)+' h'}),'técnicos');
+  paged('eqHours',bAll,15,bb=>hbar('eqHours',bb.map(x=>x.k),bb.map(x=>Math.round(x.min/60)),{kind:'tech',label:'Horas',trunc:26,vlFmt:v=>fmtH(v)}),'técnicos');
   const ms=monthsOf(f.O),idx=new Map();f.O.forEach(o=>{const mm=o.d.slice(0,7);for(const k of o.k){const key=k+'\u0001'+mm;idx.set(key,(idx.get(key)||0)+(o.km[k]||0)/60)}});
   orph.forEach(r=>{const key=r.k+'\u0001'+r.d.slice(0,7);idx.set(key,(idx.get(key)||0)+r.min/60)});
   const eqMax=Math.round(Math.max(0,...idx.values()));
@@ -2144,15 +2144,15 @@ R_.equipe=f=>{const m=new Map();
 let EQ_ROWS=[];SORT_RENDER.eqRows=()=>renderEqTable();
 function renderEqTable(){if(!EQ_ROWS.length)return;
   const rows=sortRows('eqRows',EQ_ROWS,[x=>x.k,x=>x.os,x=>x.pl.size,x=>x.tasks,x=>x.min,x=>x.min/x.os,x=>x.days.size,x=>x.min/x.days.size]);
-  $('#eqRows').innerHTML=rows.map(x=>`<tr><td><span class="plate" data-k="${esc(x.k)}" style="letter-spacing:0;font-weight:600">${esc(x.k)}</span></td><td class="n">${num(x.os)}</td><td class="n">${num(x.pl.size)}</td><td class="n">${num(x.tasks)}</td><td class="n">${dec(x.min/60)}</td><td class="n">${num(Math.round(x.min/x.os))}</td><td class="n">${num(x.days.size)}</td><td class="n">${dec(x.min/60/x.days.size)}</td></tr>`).join('');
+  $('#eqRows').innerHTML=rows.map(x=>`<tr><td><span class="plate" data-k="${esc(x.k)}" style="letter-spacing:0;font-weight:600">${esc(x.k)}</span></td><td class="n">${num(x.os)}</td><td class="n">${num(x.pl.size)}</td><td class="n">${num(x.tasks)}</td><td class="n">${fmtH(x.min/60)}</td><td class="n">${num(Math.round(x.min/x.os))}</td><td class="n">${num(x.days.size)}</td><td class="n">${fmtH(x.min/60/x.days.size)}</td></tr>`).join('');
   EXPORT.equipe=()=>['equipe',['Técnico','OS','Placas','Tarefas executadas','Horas','Min por OS','Dias trabalhados','Horas por dia'],rows.map(x=>[x.k,x.os,x.pl.size,x.tasks,dec(x.min/60),Math.round(x.min/x.os),x.days.size,dec(x.min/60/x.days.size)])];
 };
 
 R_.confiab=f=>{const rel=reliability(f.O);
-  const S=[['MTBF',rel.mtbf!=null?dec(rel.mtbf)+' dias':'N/D',`Dias rodando entre paradas · ${num(rel.stops)} paradas`],['MTTR',rel.mttr!=null?dec(rel.mttr,2)+' h':'N/D','Horas de reparo por OS (mão de obra)'],['Disponibilidade física',rel.av!=null?pctf(rel.av,2):'N/D',rel.mdt!=null?`MTBF ÷ (MTBF + ${dec(rel.mdt)} dias parado por parada)`:'MTBF ÷ (MTBF + dias parado)'],['Horas-homem',num(Math.round(rel.hh))+' h',`${pctf(rel.durPct,0)} das OS com tempo apontado`]];
+  const S=[['MTBF',rel.mtbf!=null?dec(rel.mtbf)+' dias':'N/D',`Dias rodando entre paradas · ${num(rel.stops)} paradas`],['MTTR',rel.mttr!=null?fmtH(rel.mttr):'N/D','Horas de reparo por OS (mão de obra)'],['Disponibilidade física',rel.av!=null?pctf(rel.av,2):'N/D',rel.mdt!=null?`MTBF ÷ (MTBF + ${dec(rel.mdt)} dias parado por parada)`:'MTBF ÷ (MTBF + dias parado)'],['Horas-homem',fmtH(rel.hh),`${pctf(rel.durPct,0)} das OS com tempo apontado`]];
   $('#cfStats').innerHTML=S.map(s=>`<div class="card stat"><div class="k">${s[0]}</div><div class="big">${s[1]}</div><div class="sub">${s[2]}</div></div>`).join('');
   const ms=monthsOf(f.O),mt=ms.map(m=>{const d=f.O.filter(o=>o.d.startsWith(m)&&o.m>0).map(o=>o.m);return d.length?+(avg(d)/60).toFixed(2):null});
-  lineChart('cfMttr',ms.map(monLabel),[{label:'MTTR (h)',data:mt}],{valTick:v=>dec(v,1)+' h',tip:{label:c=>` ${dec(c.raw,2)} h por OS`}});
+  lineChart('cfMttr',ms.map(monLabel),[{label:'MTTR (h)',data:mt}],{valTick:v=>fmtH(v),tip:{label:c=>` ${fmtH(c.raw)} por OS`}});
   const wd=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],wc=Array(7).fill(0);f.O.forEach(o=>wc[new Date(o.d+'T12:00:00').getDay()]++);
   const order=[1,2,3,4,5,6,0];bar('cfWeek',order.map(i=>wd[i]),order.map(i=>wc[i]),{label:'OS'});
   CF_ROWS=vehRel(f.O);drawCfVeh();renderCfTable();
@@ -2168,14 +2168,14 @@ function groupStats(O,keyFn){const byP=new Map();O.forEach(o=>{if(!byP.has(o.p))
   return[...G.values()].map(g=>{const mtbf=avg(g.up),mdt=avg(g.down);return{k:g.k,veic:g.pl.size,os:g.os,ospv:g.os/g.pl.size,hh:g.hh,mttr:g.du.length?avg(g.du)/60:null,mtbf,mdt,av:mtbf!=null&&mdt!=null?mtbf/(mtbf+mdt)*100:null}})}
 const MM_DEF={os:{b:'OS',sub:'Mais ordens de serviço',get:x=>x.os,dir:-1,fmt:v=>num(v),val:v=>v},
   ospv:{b:'OS/veículo',sub:'Mais OS por veículo atendido',get:x=>x.ospv,dir:-1,fmt:v=>dec(v,1),val:v=>+v.toFixed(2)},
-  mttr:{b:'MTTR',sub:'Mais horas de reparo por OS',get:x=>x.mttr,dir:-1,fmt:v=>dec(v,2)+' h',val:v=>+v.toFixed(2)},
+  mttr:{b:'MTTR',sub:'Mais horas de reparo por OS',get:x=>x.mttr,dir:-1,fmt:v=>fmtH(v),val:v=>+v.toFixed(2)},
   av:{b:'Disponib.',sub:'Menor disponibilidade · mín. 2 paradas',get:x=>x.av,dir:1,fmt:v=>dec(v)+'%',val:v=>+v.toFixed(1)}};
 let MM={b:'os',m:'os',B:[],M:[]};
 function mmChart(id,rows,metric,kind,subId,unit){const D=MM_DEF[metric];
   $('#'+subId).textContent=`${D.sub} · 15 por página`;
   const all=rows.filter(x=>D.get(x)!=null).sort((a,b)=>(D.get(a)-D.get(b))*D.dir||b.os-a.os);
   paged(id,all,15,rr=>hbar(id,rr.map(x=>x.k),rr.map(x=>D.val(D.get(x))),{kind,label:D.b,trunc:28,vlFmt:D.fmt,valTick:metric==='av'?v=>v+'%':undefined,
-    tip:{label:c=>{const x=rr[c.dataIndex];return[` ${D.b}: ${D.fmt(D.get(x))}`,` ${num(x.veic)} veículos · ${num(x.os)} OS · ${dec(x.ospv,1)} OS/veículo`,` MTTR ${x.mttr!=null?dec(x.mttr,2)+' h':'N/D'} · Disponib. ${x.av!=null?pctf(x.av):'N/D'}`]}}}),unit)}
+    tip:{label:c=>{const x=rr[c.dataIndex];return[` ${D.b}: ${D.fmt(D.get(x))}`,` ${num(x.veic)} veículos · ${num(x.os)} OS · ${dec(x.ospv,1)} OS/veículo`,` MTTR ${x.mttr!=null?fmtH(x.mttr):'N/D'} · Disponib. ${x.av!=null?pctf(x.av):'N/D'}`]}}}),unit)}
 function mmSeg(el,cur,on){el.innerHTML=Object.entries(MM_DEF).map(([k,d])=>`<button type="button" data-m="${k}" class="${k===cur?'on':''}" aria-pressed="${k===cur}">${d.b}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button[data-m]');if(b&&b.dataset.m!==cur)on(b.dataset.m)}}
 R_.marcas=f=>{const O=f.O;
@@ -2200,7 +2200,7 @@ function renderMmTable(){const q=normTxt($('#mmQ').value);
   const L=MM.M.map(x=>({...x,marca:x.k===SEM_CAD?SEM_CAD:marcaDoModelo(x.k)})).filter(x=>!q||normTxt(x.k).includes(q)||normTxt(x.marca).includes(q));
   const rows=sortRows('mmRows',L,[x=>x.marca,x=>x.k,x=>x.veic,x=>x.os,x=>x.ospv,x=>x.hh,x=>x.mtbf,x=>x.mttr,x=>x.av]);
   const nd='<td class="n nd">N/D</td>';
-  $('#mmRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-mm="brand" data-v="${esc(x.marca)}" style="letter-spacing:0">${esc(x.marca)}</span></td><td><span class="plate" data-mm="model" data-v="${esc(x.k)}" style="letter-spacing:0;font-weight:600">${esc(x.k)}</span></td><td class="n">${num(x.veic)}</td><td class="n">${num(x.os)}</td><td class="n">${dec(x.ospv,1)}</td><td class="n">${dec(x.hh)}</td>${x.mtbf!=null?`<td class="n">${dec(x.mtbf)}</td>`:nd}${x.mttr!=null?`<td class="n">${dec(x.mttr,2)}</td>`:nd}${x.av!=null?`<td><div class="meter"><span><i style="width:${Math.min(100,x.av)}%"></i></span><b>${pctf(x.av)}</b></div></td>`:'<td class="nd">N/D</td>'}</tr>`).join(''):'<tr><td colspan="9" class="empty">Nenhum modelo encontrado.</td></tr>';
+  $('#mmRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-mm="brand" data-v="${esc(x.marca)}" style="letter-spacing:0">${esc(x.marca)}</span></td><td><span class="plate" data-mm="model" data-v="${esc(x.k)}" style="letter-spacing:0;font-weight:600">${esc(x.k)}</span></td><td class="n">${num(x.veic)}</td><td class="n">${num(x.os)}</td><td class="n">${dec(x.ospv,1)}</td><td class="n">${fmtH(x.hh)}</td>${x.mtbf!=null?`<td class="n">${dec(x.mtbf)}</td>`:nd}${x.mttr!=null?`<td class="n">${fmtH(x.mttr)}</td>`:nd}${x.av!=null?`<td><div class="meter"><span><i style="width:${Math.min(100,x.av)}%"></i></span><b>${pctf(x.av)}</b></div></td>`:'<td class="nd">N/D</td>'}</tr>`).join(''):'<tr><td colspan="9" class="empty">Nenhum modelo encontrado.</td></tr>';
   $('#mmCount').textContent=`${num(rows.length)} modelos · clique na marca ou no modelo para ver o resumo`;
   EXPORT.marcas=()=>['marcas_modelos',['Marca','Modelo','Veículos','OS','OS por veículo','Horas-homem','MTBF (dias)','MTTR (h)','Disponibilidade (%)'],rows.map(x=>[x.marca,x.k,x.veic,x.os,dec(x.ospv,2),dec(x.hh),x.mtbf!=null?dec(x.mtbf):'N/D',x.mttr!=null?dec(x.mttr,2):'N/D',x.av!=null?dec(x.av):'N/D'])]}
 $('#mmQ').addEventListener('input',()=>renderMmTable());
@@ -2214,7 +2214,7 @@ function vehRel(O){const by=new Map();O.forEach(o=>{if(!by.has(o.p))by.set(o.p,[
     return{p,os:L.length,stops:r.S.length,mtbf,mttr,mdt,rep:sumBy(du,x=>x)/60,av:mtbf!=null&&mdt!=null?mtbf/(mtbf+mdt)*100:null}})}
 function drawCfVeh(){const min=(PERIOD==='all'||PERIOD==='last180')?4:2;
   const M={mtbf:{lab:'MTBF (dias)',sub:`Menos dias rodando entre paradas · mín. ${min} paradas`,get:x=>x.mtbf,ok:x=>x.mtbf!=null&&x.stops>=min,dir:1,fmt:v=>dec(v)+' d',val:v=>+v.toFixed(1),tip:x=>` ${dec(x.mtbf)} dias rodando entre paradas · ${x.stops} paradas`},
-    mttr:{lab:'MTTR (h)',sub:'Mais horas de reparo por OS',get:x=>x.mttr,ok:x=>x.mttr!=null,dir:-1,fmt:v=>dec(v,1)+' h',val:v=>+v.toFixed(2),tip:x=>` ${dec(x.mttr,2)} h por OS · ${x.os} OS · ${dec(x.rep)} h de reparo`},
+    mttr:{lab:'MTTR (h)',sub:'Mais horas de reparo por OS',get:x=>x.mttr,ok:x=>x.mttr!=null,dir:-1,fmt:v=>fmtH(v),val:v=>+v.toFixed(2),tip:x=>` ${fmtH(x.mttr)} por OS · ${x.os} OS · ${fmtH(x.rep)} de reparo`},
     av:{lab:'Disponibilidade (%)',sub:`Menor disponibilidade · mín. ${min} paradas`,get:x=>x.av,ok:x=>x.av!=null&&x.stops>=min,dir:1,fmt:v=>dec(v)+'%',val:v=>+v.toFixed(1),tip:x=>` ${pctf(x.av)} · MTBF ${dec(x.mtbf)} d · ${dec(x.mdt)} dias parado por parada`}}[CF_METRIC];
   $('#cfVehSub').textContent=M.sub+' · 15 por página';
   document.querySelectorAll('#cfMetric button').forEach(b=>{const on=b.dataset.m===CF_METRIC;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -2225,7 +2225,7 @@ SORT_RENDER.cfRows=()=>renderCfTable();
 function renderCfTable(){const q=$('#cfQ').value.trim().toUpperCase(),nd='<td class="n nd">N/D</td>';
   if(!SORTS.cfRows)SORTS.cfRows={c:7,d:1};
   const rows=sortRows('cfRows',CF_ROWS.filter(x=>x.p.includes(q)),[x=>x.p,x=>x.os,x=>x.stops,x=>x.mtbf,x=>x.mttr,x=>x.mdt,x=>x.rep,x=>x.av]);
-  $('#cfRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-p="${x.p}">${x.p}</span></td><td class="n">${num(x.os)}</td><td class="n">${num(x.stops)}</td>${x.mtbf!=null?`<td class="n">${dec(x.mtbf)}</td>`:nd}${x.mttr!=null?`<td class="n">${dec(x.mttr,2)}</td>`:nd}<td class="n">${dec(x.mdt)}</td><td class="n">${dec(x.rep)}</td>${x.av!=null?`<td><div class="meter"><span><i style="width:${Math.min(100,x.av)}%"></i></span><b>${pctf(x.av)}</b></div></td>`:'<td class="nd">N/D</td>'}</tr>`).join(''):'<tr><td colspan="8" class="empty">Nenhum veículo encontrado.</td></tr>';
+  $('#cfRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-p="${x.p}">${x.p}</span></td><td class="n">${num(x.os)}</td><td class="n">${num(x.stops)}</td>${x.mtbf!=null?`<td class="n">${dec(x.mtbf)}</td>`:nd}${x.mttr!=null?`<td class="n">${fmtH(x.mttr)}</td>`:nd}<td class="n">${dec(x.mdt)}</td><td class="n">${dec(x.rep)}</td>${x.av!=null?`<td><div class="meter"><span><i style="width:${Math.min(100,x.av)}%"></i></span><b>${pctf(x.av)}</b></div></td>`:'<td class="nd">N/D</td>'}</tr>`).join(''):'<tr><td colspan="8" class="empty">Nenhum veículo encontrado.</td></tr>';
   const nAv=CF_ROWS.filter(x=>x.av!=null).length;
   $('#cfCount').textContent=`${num(rows.length)} veículos · ${num(nAv)} com disponibilidade calculada (2+ paradas no período)`;
   EXPORT.confiab=()=>['confiabilidade_por_veiculo',['Placa','OS','Paradas','MTBF (dias)','MTTR (h)','Dias parado por parada','Horas de reparo','Disponibilidade (%)'],rows.map(x=>[x.p,x.os,x.stops,x.mtbf!=null?dec(x.mtbf):'N/D',x.mttr!=null?dec(x.mttr,2):'N/D',dec(x.mdt),dec(x.rep),x.av!=null?dec(x.av):'N/D'])]}
@@ -2313,7 +2313,7 @@ function renderCsTable(){const q=normTxt($('#csQ').value),cb=ABS.rows.length>0,t
   const L=CS_VEH.filter(x=>!q||normTxt([x.p,x.tipo,x.mm,x.prop].join(' ')).includes(q));
   const rows=sortRows('csRows',L,[x=>x.p,x=>x.tipo,x=>x.mm,x=>x.prop,x=>x.os,x=>x.h,x=>x.itens,x=>x.v].concat(VH?[x=>x.mo]:[]).concat(cb?[x=>x.di,x=>x.ar]:[]).concat(tot?[x=>x.tot]:[]).concat([x=>x.osE?x.v/x.osE:null]));
   const z=v=>v?brl(v,2):'<span class="nd">—</span>';
-  $('#csRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-p="${x.p}">${x.p}</span></td><td class="mm-cell">${esc(x.tipo)}</td><td class="mm-cell">${esc(x.mm)}</td><td class="mm-cell">${esc(x.prop)}</td><td class="n">${num(x.os)}</td><td class="n">${dec(x.h)}</td><td class="n">${num(x.itens)}</td><td class="n">${tot?z(x.v):`<b>${brl(x.v,2)}</b>`}</td>${VH?`<td class="n">${brl(x.mo,2)}</td>`:''}${cb?`<td class="n">${z(x.di)}</td><td class="n">${z(x.ar)}</td>`:''}${tot?`<td class="n"><b>${brl(x.tot,2)}</b></td>`:''}<td class="n">${x.osE?brl(x.v/x.osE):'—'}</td></tr>`).join(''):`<tr><td colspan="${9+(VH?1:0)+(cb?2:0)+(tot?1:0)}" class="empty">Nenhum veículo com custo no filtro.</td></tr>`;
+  $('#csRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-p="${x.p}">${x.p}</span></td><td class="mm-cell">${esc(x.tipo)}</td><td class="mm-cell">${esc(x.mm)}</td><td class="mm-cell">${esc(x.prop)}</td><td class="n">${num(x.os)}</td><td class="n">${fmtH(x.h)}</td><td class="n">${num(x.itens)}</td><td class="n">${tot?z(x.v):`<b>${brl(x.v,2)}</b>`}</td>${VH?`<td class="n">${brl(x.mo,2)}</td>`:''}${cb?`<td class="n">${z(x.di)}</td><td class="n">${z(x.ar)}</td>`:''}${tot?`<td class="n"><b>${brl(x.tot,2)}</b></td>`:''}<td class="n">${x.osE?brl(x.v/x.osE):'—'}</td></tr>`).join(''):`<tr><td colspan="${9+(VH?1:0)+(cb?2:0)+(tot?1:0)}" class="empty">Nenhum veículo com custo no filtro.</td></tr>`;
   $('#csCount').textContent=`${num(rows.length)} veículos · ${brl(sumBy(rows,x=>x.v),2)} em peças`+(cb?` · ${brl(sumBy(rows,x=>x.di+x.ar),2)} em combustível · ${brl(sumBy(rows,x=>x.tot),2)} no total`:'');
   EXPORT.custos=()=>['custo_por_veiculo',['Placa','Tipo','Marca/Modelo','Proprietário','OS','Horas-homem','Itens','Peças (R$)'].concat(VH?['Mão de obra (R$)']:[]).concat(cb?['Diesel (R$)','ARLA (R$)']:[]).concat(tot?['Total (R$)']:[]).concat(['Peças por OS (R$)']),
     rows.map(x=>[x.p,x.tipo,x.mm,x.prop,x.os,dec(x.h),x.itens,dec(x.v,2)].concat(VH?[dec(x.mo,2)]:[]).concat(cb?[dec(x.di,2),dec(x.ar,2)]:[]).concat(tot?[dec(x.tot,2)]:[]).concat([x.osE?dec(x.v/x.osE,2):'']))]}
@@ -2360,7 +2360,7 @@ $('#csModo').addEventListener('click',e=>{const b=e.target.closest('button[data-
 function renderCsOsTable(){const q=normTxt($('#csOsQ').value);
   const L=CS_OS.filter(x=>!q||normTxt([x.n,x.p,x.pe,x.svc.join(' ')].join(' ')).includes(q));
   const rows=sortRows('csOsRows',L,[x=>+x.n,x=>x.d,x=>x.p,null,x=>x.h,x=>x.itens,x=>x.v,x=>x.sit]);
-  $('#csOsRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.n)}</td><td>${fmtDate(x.d)}</td><td>${x.p?`<span class="plate" data-p="${x.p}">${x.p}</span>`:'—'}</td><td style="white-space:normal;max-width:460px">${x.svc.length?x.svc.map(s=>`<span class="svc">${esc(s)}</span>`).join(''):'<span class="nd">—</span>'}</td><td class="n">${x.h!=null?dec(x.h,1):'—'}</td><td class="n">${num(x.itens)}</td><td class="n"><b>${brl(x.v,2)}</b></td><td>${x.sit==='OK'?'<span class="badge"><i style="background:#0ca30c"></i>OK</span>':`<span class="badge"><i style="background:#fab219"></i>${esc(x.sit)}</span>`}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Nenhuma OS com peças no filtro.</td></tr>';
+  $('#csOsRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.n)}</td><td>${fmtDate(x.d)}</td><td>${x.p?`<span class="plate" data-p="${x.p}">${x.p}</span>`:'—'}</td><td style="white-space:normal;max-width:460px">${x.svc.length?x.svc.map(s=>`<span class="svc">${esc(s)}</span>`).join(''):'<span class="nd">—</span>'}</td><td class="n">${x.h!=null?fmtH(x.h):'—'}</td><td class="n">${num(x.itens)}</td><td class="n"><b>${brl(x.v,2)}</b></td><td>${x.sit==='OK'?'<span class="badge"><i style="background:#0ca30c"></i>OK</span>':`<span class="badge"><i style="background:#fab219"></i>${esc(x.sit)}</span>`}</td></tr>`).join(''):'<tr><td colspan="8" class="empty">Nenhuma OS com peças no filtro.</td></tr>';
   $('#csOsCount').textContent=`${num(rows.length)} OS · ${brl(sumBy(rows,x=>x.v),2)}`;
   EXPORT.custos_os=()=>['custo_por_os',['OS','Data','Placa','Serviços','Horas','Itens','Peças (R$)','Situação'],rows.map(x=>[x.n,fmtDate(x.d),x.p,x.svc.join(' | '),x.h!=null?dec(x.h,1):'',x.itens,dec(x.v,2),x.sit])]}
 $('#csQ').addEventListener('input',()=>renderCsTable());$('#csOsQ').addEventListener('input',()=>renderCsOsTable());
@@ -2470,7 +2470,7 @@ function openSummary(kind,value,extra){
   const osN=new Set(O.map(o=>o.n));
   const EP=MODEL.E.filter(e=>pl1?e.p===pl1&&(!extra.plate||kind==='plate'||osN.has(e.os)):plateFn?plateFn(e.p):osN.has(e.os)).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.v-a.v);
   SUM.E=EP;const cE=sumBy(EP,e=>e.v);
-  const st=[['Ordens de serviço',num(new Set(O.map(o=>o.n+'|'+o.p)).size)],kind==='plate'||extra.plate?['Dias com OS',num(new Set(O.flatMap(o=>o.ds)).size)]:['Veículos',num(plates)],[kind==='tech'?'Horas do técnico':kind==='task'?'Horas no serviço':'Horas-homem',dec(hh)+' h'],kind==='task'?['Execuções/veículo',plates?dec(O.length/plates):'—']:['Reparo médio por OS',O.length?dec(rep/O.length,2)+' h':'—']];
+  const st=[['Ordens de serviço',num(new Set(O.map(o=>o.n+'|'+o.p)).size)],kind==='plate'||extra.plate?['Dias com OS',num(new Set(O.flatMap(o=>o.ds)).size)]:['Veículos',num(plates)],[kind==='tech'?'Horas do técnico':kind==='task'?'Horas no serviço':'Horas-homem',fmtH(hh)],kind==='task'?['Execuções/veículo',plates?dec(O.length/plates):'—']:['Reparo médio por OS',O.length?fmtH(rep/O.length):'—']];
   if(verCusto())st.push(['Peças do estoque',EST.rows.length?brl(cE):'N/D']);
   // v4.6: combustível do veículo (ou do grupo de veículos) no período
   if(verCusto()&&ABS.rows.length&&!SVC&&(kind==='plate'||plateFn)){const AP=(MODEL.A||[]).filter(a=>kind==='plate'?a.p===value:plateFn(a.p));st.push(['Combustível',brl(sumBy(AP,a=>a.v))])}
@@ -2478,29 +2478,30 @@ function openSummary(kind,value,extra){
   $('#sumSec3').textContent=`Peças aplicadas (${num(EP.length)} itens · ${brl(cE,2)})${kind==='task'||kind==='tech'?' · todas as peças das OS com '+(kind==='task'?'este serviço':'este técnico'):''}`;
   $('#sumT3').innerHTML=EP.length?EP.slice(0,300).map(e=>`<tr><td>${fmtDate(e.d)}</td><td>${e.os||'<span class="nd">sem OS</span>'}</td><td class="c-pl">${e.p?`<span class="plate" data-sum-p="${e.p}">${e.p}</span>`:'—'}</td><td style="white-space:normal">${esc(e.peca)}</td><td class="n">${dec(e.q,e.q%1?2:0)}</td><td class="n">${brl(e.v,2)}</td></tr>`).join('')+(EP.length>300?`<tr><td colspan="6" class="empty">Mostrando 300 de ${num(EP.length)} itens · exporte o CSV para ver todos</td></tr>`:''):'<tr><td colspan="6" class="empty">Nenhuma saída de peça do estoque no período.</td></tr>';
   $('#sumDrawer').classList.toggle('no-pl',kind==='plate'||!!extra.plate);
-  $('#sumHrsH').textContent=kind==='tech'?'Horas do técnico':'Reparo (h)';
+  $('#sumHrsH').textContent=kind==='tech'?'Horas do técnico':'Reparo';
   $('#sumOs').innerHTML=O.length?O.map(o=>{const svc=Object.entries(o.t).sort((a,b)=>b[1]-a[1]).map(([t,m])=>`<span class="svc${(kind==='task'&&t===value)||(SVC&&kind!=='task'&&svcMatch(t))?' hit':''}">${esc(t)}${m?`<i>${fmtMin(m)}</i>`:''}</span>`).join('')||'<span class="nd">—</span>';
-    return`<tr><td>${fmtDate(o.d)}${o.e!==o.d?`<br><small class="nd">até ${fmtDate(o.e)}</small>`:''}</td><td>${esc(o.n)}</td><td class="c-pl">${o.np?'<span class="nd">sem placa</span>':`<span class="plate" data-sum-p="${o.p}">${o.p}</span>`}</td><td>${svc}<div class="sum-tec">${o.k.length?svg('users',2)+o.k.map(k=>`<span${kind==='tech'&&k===value?' class="hit"':''}>${esc(k)}</span>`).join(', '):'sem técnico'}</div></td><td class="n">${dec(hrsOf(o),2)}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">Nenhuma OS no período selecionado.</td></tr>';
+    return`<tr><td>${fmtDate(o.d)}${o.e!==o.d?`<br><small class="nd">até ${fmtDate(o.e)}</small>`:''}</td><td>${esc(o.n)}</td><td class="c-pl">${o.np?'<span class="nd">sem placa</span>':`<span class="plate" data-sum-p="${o.p}">${o.p}</span>`}</td><td>${svc}<div class="sum-tec">${o.k.length?svg('users',2)+o.k.map(k=>`<span${kind==='tech'&&k===value?' class="hit"':''}>${esc(k)}</span>`).join(', '):'sem técnico'}</div></td><td class="n">${fmtH(hrsOf(o))}</td></tr>`}).join(''):'<tr><td colspan="5" class="empty">Nenhuma OS no período selecionado.</td></tr>';
   // segunda tabela: para um serviço, os veículos; para os demais, os serviços executados
   if(kind==='task'&&!extra.plate){
     const m=new Map();O.forEach(o=>{if(!m.has(o.p))m.set(o.p,{p:o.p,n:0,min:0,last:''});const x=m.get(o.p);x.n++;x.min+=o.t[value]||0;if(o.e>x.last)x.last=o.e});
     const L=[...m.values()].sort((a,b)=>b.n-a.n||b.min-a.min);
     $('#sumSec2').textContent=`Veículos (${num(L.length)})`;
     $('#sumT2h').innerHTML='<tr><th>Placa</th><th class="n">Execuções</th><th class="n">Horas no serviço</th><th>Última execução</th></tr>';
-    $('#sumT2').innerHTML=L.map(x=>`<tr><td><span class="plate" data-sum-p="${x.p}">${x.p}</span></td><td class="n">${num(x.n)}</td><td class="n">${dec(x.min/60)}</td><td>${fmtDate(x.last)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">—</td></tr>';
+    $('#sumT2').innerHTML=L.map(x=>`<tr><td><span class="plate" data-sum-p="${x.p}">${x.p}</span></td><td class="n">${num(x.n)}</td><td class="n">${fmtH(x.min/60)}</td><td>${fmtDate(x.last)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">—</td></tr>';
     SUM.t2=['Placa','Execuções','Horas no serviço','Última execução'];SUM.r2=L.map(x=>[x.p,x.n,dec(x.min/60),fmtDate(x.last)]);
   }else{
     const m=new Map();O.forEach(o=>Object.entries(o.t).forEach(([t,mm])=>{if(!m.has(t))m.set(t,{t,n:0,min:0,pl:new Set()});const x=m.get(t);x.n++;x.min+=mm;x.pl.add(o.p)}));
     const L=[...m.values()].sort((a,b)=>b.n-a.n||b.min-a.min);
     $('#sumSec2').textContent=`Serviços executados (${num(L.length)})`;
     $('#sumT2h').innerHTML=`<tr><th>Serviço</th><th class="n">OS</th>${kind==='plate'||extra.plate?'':'<th class="n">Veículos</th>'}<th class="n">Horas</th></tr>`;
-    $('#sumT2').innerHTML=L.map(x=>`<tr><td><span class="svc${kind==='task'&&x.t===value?' hit':''}">${esc(x.t)}</span></td><td class="n">${num(x.n)}</td>${kind==='plate'||extra.plate?'':`<td class="n">${num(x.pl.size)}</td>`}<td class="n">${dec(x.min/60)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">—</td></tr>';
+    $('#sumT2').innerHTML=L.map(x=>`<tr><td><span class="svc${kind==='task'&&x.t===value?' hit':''}">${esc(x.t)}</span></td><td class="n">${num(x.n)}</td>${kind==='plate'||extra.plate?'':`<td class="n">${num(x.pl.size)}</td>`}<td class="n">${fmtH(x.min/60)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">—</td></tr>';
     SUM.t2=['Serviço','OS','Veículos','Horas'];SUM.r2=L.map(x=>[x.t,x.n,x.pl.size,dec(x.min/60)]);
   }
   document.querySelector('.sum-body').scrollTop=0;
   SUM_LAST_FOCUS=document.activeElement;document.body.classList.add('sum-open');$('#sumDrawer').setAttribute('aria-hidden','false');setTimeout(()=>$('#sumClose').focus(),60);
 }
-function fmtMin(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h}h${r?` ${r}m`:''}`:`${r}m`}
+function fmtMin(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h}h${r?` ${r}min`:''}`:`${r}min`}
+function fmtH(h){return fmtMin((+h||0)*60)}// horas decimais -> "1h 20min" / "45min"
 function closeSummary(){if(!document.body.classList.contains('sum-open'))return;document.body.classList.remove('sum-open');$('#sumDrawer').setAttribute('aria-hidden','true');if(SUM_LAST_FOCUS&&SUM_LAST_FOCUS.focus)SUM_LAST_FOCUS.focus()}
 $('#sumClose').onclick=closeSummary;$('#sumScrim').onclick=closeSummary;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSummary()});
