@@ -219,7 +219,22 @@ body.no-abs .abs-only{display:none!important}
 .cw[hidden],.ov-vazio[hidden],.ov-sem[hidden]{display:none!important}
 .ov-vazio{padding:22px 16px;text-align:center;font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);background:var(--surface-2)}
 .ov-vazio b{display:block;color:var(--ink-2);font-size:13px;margin-bottom:4px}
-.ov-sem{margin:10px 0 0;font-size:12px;color:var(--muted)}.ov-sem b{color:var(--ink-2)}
+/* v5.0: aviso "sem apontamento hoje" em painel de alerta */
+.ov-sem{position:relative;margin:14px 0 0;padding:14px 16px 14px;border-radius:12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 3%,transparent) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 10%,transparent) inset,0 6px 28px -10px color-mix(in srgb,var(--accent) 55%,transparent)}
+.ov-sem::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,var(--accent) 5%,transparent) 3px 4px)}
+.ov-sem::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:ovScan 3.2s linear infinite;opacity:.8}
+@keyframes ovScan{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.ov-sem-h{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ov-sem-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent);animation:ovPulse 1.8s ease-out infinite}
+@keyframes ovPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 11px transparent}}
+.ov-sem-t{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.ov-sem-n{margin-left:auto;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:999px;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ov-sem-s{position:relative;margin:4px 0 0 19px;font-size:11.5px;color:var(--muted)}
+.ov-sem-l{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ov-sem-c{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);backdrop-filter:blur(4px);transition:transform .15s,border-color .15s,box-shadow .15s}
+.ov-sem-c:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 0 14px -2px color-mix(in srgb,var(--accent) 65%,transparent)}
+.ov-sem-c i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:#161618;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff))}
+@media (prefers-reduced-motion:reduce){.ov-sem::after,.ov-sem-dot{animation:none}}
 .tq td,.tq th{white-space:nowrap}.tq td:first-child{color:var(--ink-2)}
 .sum-stats div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .sum-stats span{display:block;font-size:11px;color:var(--muted)}
@@ -1044,7 +1059,7 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
     <div class="grid c2">
       <!-- v4.7: horas apontadas hoje por colaborador (sempre o dia de hoje, independe do período e dos filtros do topo) -->
       <div class="card"><div class="card-h"><div><h3>Horas apontadas hoje por colaborador</h3><p id="ovHojeSub">—</p></div><span class="tag" id="ovHojeTag">Hoje</span></div>
-        <div class="cw" id="ovHojeW"><canvas id="ovHoje"></canvas></div><div class="ov-vazio" id="ovHojeVazio" hidden></div><p class="ov-sem" id="ovHojeSem" hidden></p></div>
+        <div class="cw" id="ovHojeW"><canvas id="ovHoje"></canvas></div><div class="ov-vazio" id="ovHojeVazio" hidden></div><div class="ov-sem" id="ovHojeSem" hidden></div></div>
       <div class="card" id="ovTipoCard" hidden><div class="card-h"><div><h3>Manutenção por tipo</h3><p>OS do período · tempo de reparo, pausas e OS externas</p></div></div><div id="ovTipoBody"></div></div>
       <div class="card cost-only"><div class="card-h"><div><h3 id="ovCostT">Custo de peças por semana</h3><p>Saídas do estoque com destino a veículos · a semana corrente pode estar incompleta</p></div></div><div class="cw h260"><canvas id="ovCost"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3 id="ovMonthT">Atendimentos por semana</h3><p>OS consolidadas e veículos distintos atendidos</p></div></div><div class="cw h260"><canvas id="ovMonth"></canvas></div></div>
@@ -1957,7 +1972,7 @@ function renderHoje(){const{hoje,L,sem}=horasHoje(),tot=sumBy(L,x=>x.min),q=(RAW
   else{w.style.height=Math.max(150,L.length*30+46)+'px';
     hbar('ovHoje',L.map(x=>x.k),L.map(x=>+(x.min/60).toFixed(2)),{kind:'tech',label:'Horas apontadas',trunc:44,vlFmt:v=>fmtMin(v*60),valTick:v=>fmtH(v),
       tip:{label:c=>{const x=L[c.dataIndex];return[` ${fmtMin(x.min)} apontadas hoje`,` ${num(x.os.size)} OS · ${num(x.pl.size)} ${x.pl.size===1?'placa':'placas'}`]}}})}
-  const s=$('#ovHojeSem');s.hidden=!sem.length||!L.length;if(sem.length&&L.length)s.innerHTML=`<b>Sem apontamento hoje</b> (apontaram nos últimos 30 dias): ${sem.map(esc).join(', ')}`}
+  const s=$('#ovHojeSem');s.hidden=!sem.length||!L.length;if(sem.length&&L.length)s.innerHTML=`<div class="ov-sem-h"><span class="ov-sem-dot"></span><span class="ov-sem-t">Sem apontamento hoje</span><span class="ov-sem-n">${sem.length} ${sem.length===1?'colaborador':'colaboradores'}</span></div><div class="ov-sem-s">Apontaram nos últimos 30 dias, mas ainda não lançaram horas hoje</div><div class="ov-sem-l">${sem.map(k=>{const w=k.trim().split(/\s+/),ini=((w[0]||'')[0]||'')+((w.length>1?w[w.length-1][0]:'')||'');return`<span class="ov-sem-c" title="${esc(k)}"><i>${esc(ini.toUpperCase())}</i>${esc(k)}</span>`}).join('')}</div>`}
 function renderTipos(f){const card=$('#ovTipoCard');if(!card)return;const O=f.O||[];const tem=O.some(o=>o.tp&&o.tp!=='Sem tipo');card.hidden=!tem;if(!tem)return;
   const g=new Map();for(const o of O){const t=o.tp||'Sem tipo';if(!g.has(t))g.set(t,{n:0,m:0,ph:0,ext:0});const x=g.get(t);x.n++;x.m+=o.m||0;x.ph+=o.ph||0;if(o.ie==='Externa')x.ext++}
   const L=[...g].sort((a,b)=>b[1].n-a[1].n),mx=L[0][1].n||1,tot=O.length||1;
