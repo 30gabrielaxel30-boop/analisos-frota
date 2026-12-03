@@ -1060,9 +1060,8 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
       <!-- v4.7: horas apontadas hoje por colaborador (sempre o dia de hoje, independe do período e dos filtros do topo) -->
       <div class="card"><div class="card-h"><div><h3>Horas apontadas hoje por colaborador</h3><p id="ovHojeSub">—</p></div><span class="tag" id="ovHojeTag">Hoje</span></div>
         <div class="cw" id="ovHojeW"><canvas id="ovHoje"></canvas></div><div class="ov-vazio" id="ovHojeVazio" hidden></div><div class="ov-sem" id="ovHojeSem" hidden></div></div>
-      <div class="card" id="ovTipoCard" hidden><div class="card-h"><div><h3>Manutenção por tipo</h3><p>OS do período · tempo de reparo, pausas e OS externas</p></div></div><div id="ovTipoBody"></div></div>
-      <div class="card cost-only"><div class="card-h"><div><h3 id="ovCostT">Custo de peças por semana</h3><p>Saídas do estoque com destino a veículos · a semana corrente pode estar incompleta</p></div></div><div class="cw h260"><canvas id="ovCost"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3 id="ovMonthT">Atendimentos por semana</h3><p>OS consolidadas e veículos distintos atendidos</p></div></div><div class="cw h260"><canvas id="ovMonth"></canvas></div></div>
+      <div class="card" id="ovTipoCard" hidden><div class="card-h"><div><h3>Manutenção por tipo</h3><p>OS do período · passe o mouse para ver reparo e pausas</p></div></div><div id="ovTipoBody"></div></div>
+      <div class="card cost-only" style="grid-column:1/-1"><div class="card-h"><div><h3 id="ovCostT">Custo de peças por semana</h3><p>Saídas do estoque com destino a veículos · a semana corrente pode estar incompleta</p></div></div><div class="cw h260"><canvas id="ovCost"></canvas></div></div>
       <div class="card cost-only"><div class="card-h"><div><h3>Veículos com maior custo de peças</h3><p>Todas as placas com saída do estoque · 10 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovCostTop"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3>Veículos com mais atendimentos</h3><p>Todas as placas do período · 10 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovTop"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3>Tempo sem manutenção por classificação</h3><p>Dias desde a última OS de cada placa atendida</p></div><span class="tag">Clique para detalhar</span></div>
@@ -1976,9 +1975,7 @@ function renderHoje(){const{hoje,L,sem}=horasHoje(),tot=sumBy(L,x=>x.min),q=(RAW
 function renderTipos(f){const card=$('#ovTipoCard');if(!card)return;const O=f.O||[];const tem=O.some(o=>o.tp&&o.tp!=='Sem tipo');card.hidden=!tem;if(!tem)return;
   const g=new Map();for(const o of O){const t=o.tp||'Sem tipo';if(!g.has(t))g.set(t,{n:0,m:0,ph:0,ext:0});const x=g.get(t);x.n++;x.m+=o.m||0;x.ph+=o.ph||0;if(o.ie==='Externa')x.ext++}
   const L=[...g].sort((a,b)=>b[1].n-a[1].n),mx=L[0][1].n||1,tot=O.length||1;
-  $('#ovTipoBody').innerHTML=L.map(([t,x])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><b>${esc(t)}</b><span>${num(x.n)} OS · ${Math.round(x.n/tot*100)}%</span></div>
-    <div style="height:8px;border-radius:4px;background:var(--surface-2);margin:5px 0"><div style="height:8px;border-radius:4px;background:var(--accent,#2563eb);width:${Math.max(2,x.n/mx*100)}%"></div></div>
-    <div style="font-size:11.5px;color:var(--muted)">Reparo médio ${x.n?fmtMin(x.m/x.n):'—'} · pausas ${fmtH(x.ph)} · ${num(x.ext)} externas</div></div>`).join('')}
+  $('#ovTipoBody').innerHTML=L.map(([t,x])=>`<div title="Reparo médio ${x.n?fmtMin(x.m/x.n):'—'} · pausas ${fmtH(x.ph)} · ${num(x.ext)} externas" style="display:grid;grid-template-columns:minmax(90px,34%) 1fr auto;align-items:center;gap:10px;padding:5px 0;font-size:12.5px"><b style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t)}</b><div style="height:5px;border-radius:3px;background:var(--surface-2)"><div style="height:5px;border-radius:3px;background:var(--accent,#2563eb);width:${Math.max(2,x.n/mx*100)}%"></div></div><span style="color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap">${num(x.n)} · ${Math.round(x.n/tot*100)}%</span></div>`).join('')}
 R_.overview=f=>{
   renderHoje();renderTipos(f);
   const t=T(),V=f.V,pr=new Set(f.R.map(r=>r.placa)).size,tasks=taskAgg(f.R),E=f.E,ct=sumBy(E,e=>e.v);
@@ -1988,8 +1985,6 @@ R_.overview=f=>{
   // atendimentos e custo no tempo (semana ou mês, conforme o tamanho do período)
   const kt=chaveTempo(f.O.map(o=>o.d).concat(E.map(e=>e.d))),byK=countBy(f.O,o=>kt.key(o.d)),vK=new Map();f.O.forEach(o=>{const k=kt.key(o.d);if(!vK.has(k))vK.set(k,new Set());vK.get(k).add(o.p)});
   const ks=[...new Set([...byK.keys()])].sort();
-  $('#ovMonthT').textContent=kt.wk?'Atendimentos por semana':'Atendimentos por mês';
-  lineChart('ovMonth',ks.map(kt.lab),[{label:'OS consolidadas',data:ks.map(k=>byK.get(k)||0)},{label:'Veículos atendidos',data:ks.map(k=>vK.get(k)?.size||0)}]);
   const cK=new Map();E.forEach(e=>{const k=kt.key(e.d);cK.set(k,(cK.get(k)||0)+e.v)});const cks=[...cK.keys()].sort();
   $('#ovCostT').textContent=kt.wk?'Custo de peças por semana':'Custo de peças por mês';
   if(verCusto()){bar('ovCost',cks.map(kt.lab),cks.map(k=>Math.round(cK.get(k))),{label:'Custo de peças',vlFmt:brlK,valTick:v=>brlK(v),tip:{label:c=>' '+brl(c.raw)}});
