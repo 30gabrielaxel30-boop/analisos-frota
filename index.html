@@ -219,6 +219,7 @@ body.no-abs .abs-only{display:none!important}
 .cw[hidden],.ov-vazio[hidden],.ov-sem[hidden]{display:none!important}
 .ov-vazio{padding:22px 16px;text-align:center;font-size:12.5px;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r);background:var(--surface-2)}
 .ov-vazio b{display:block;color:var(--ink-2);font-size:13px;margin-bottom:4px}
+.ov-col{display:flex;flex-direction:column;gap:14px;min-width:0;align-self:start}
 /* v5.1: manutenção por tipo — divisão inferior do card de custo */
 .tp-sec{margin-top:18px;padding-top:16px;border-top:1px solid var(--line,rgba(255,255,255,.1))}
 .cost-only+.tp-sec{margin-top:18px}
@@ -1069,13 +1070,17 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
   <section class="page" data-page="overview">
     <div class="grid c2">
       <div class="card" id="ovCostCard" style="grid-column:1/-1"><div class="cost-only"><div class="card-h"><div><h3 id="ovCostT">Custo de peças por semana</h3><p>Saídas do estoque com destino a veículos · a semana corrente pode estar incompleta</p></div></div><div class="cw h260"><canvas id="ovCost"></canvas></div></div><div class="tp-sec" id="ovTipoCard" hidden><div class="tp-h"><h4>Manutenção por tipo</h4><span>OS do período</span></div><div class="tp-grid" id="ovTipoBody"></div></div></div>
+      <div class="ov-col">
       <!-- v4.7: horas apontadas hoje por colaborador (sempre o dia de hoje, independe do período e dos filtros do topo) -->
       <div class="card"><div class="card-h"><div><h3>Horas apontadas hoje por colaborador</h3><p id="ovHojeSub">—</p></div><span class="tag" id="ovHojeTag">Hoje</span></div>
         <div class="cw" id="ovHojeW"><canvas id="ovHoje"></canvas></div><div class="ov-vazio" id="ovHojeVazio" hidden></div><div class="ov-sem" id="ovHojeSem" hidden></div></div>
-      <div class="card cost-only"><div class="card-h"><div><h3>Veículos com maior custo de peças</h3><p>Todas as placas com saída do estoque · 10 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovCostTop"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3>Tempo sem manutenção por classificação</h3><p>Dias desde a última OS de cada placa atendida</p></div><span class="tag">Clique para detalhar</span></div>
         <div class="donut-wrap"><div class="donut"><canvas id="ovDonut"></canvas><div class="donut-c"><div><b id="ovDonutTot">0</b><span>veículos</span></div></div></div><div class="legend" id="ovLegend"></div></div></div>
+      </div>
+      <div class="ov-col">
+      <div class="card cost-only"><div class="card-h"><div><h3>Veículos com maior custo de peças</h3><p>Todas as placas com saída do estoque · 10 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovCostTop"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3>Serviços com mais reincidência</h3><p>Nº de placas com o mesmo serviço repetido</p></div><span class="tag">Clique para detalhar</span></div><div class="cw"><canvas id="ovTasks"></canvas></div></div>
+      </div>
     </div>
   </section>
 
