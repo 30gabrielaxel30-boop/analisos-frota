@@ -134,7 +134,19 @@ body.collapsed .collapse-ic{transform:rotate(180deg)}
 .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .search{position:relative}
 .search svg{position:absolute;left:10px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-.search .inp{padding-left:32px;width:190px}
+.search .inp{padding-left:32px;padding-right:26px;width:210px}
+.search .inp.has{color:var(--accent);font-weight:600}
+.search .ps-car{left:auto;right:8px;width:18px;height:18px}
+.ps-pn{position:absolute;z-index:60;top:calc(100% + 6px);left:0;width:300px;max-height:340px;overflow:auto;background:var(--surface,#1b1c1f);border:1px solid var(--line,rgba(255,255,255,.14));border-radius:12px;box-shadow:0 18px 50px -10px #000;padding:6px}
+.ps-pn[hidden]{display:none}
+.ps-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 8px;font-size:11.5px;color:var(--muted);position:sticky;top:-6px;background:var(--surface,#1b1c1f)}
+.ps-hd button{all:unset;cursor:pointer;color:var(--accent);font-weight:600}.ps-hd button:hover{text-decoration:underline}
+.ps-it{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12.5px}
+.ps-it:hover{background:var(--surface-2,rgba(255,255,255,.06))}
+.ps-it i{flex:none;width:15px;height:15px;border-radius:4px;border:1.5px solid var(--muted);display:grid;place-items:center;font-style:normal;font-size:11px;line-height:1;color:transparent}
+.ps-it.on i{background:var(--accent);border-color:var(--accent);color:#161618;font-weight:800}
+.ps-it b{font-weight:600;letter-spacing:.02em}.ps-it span{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps-em{padding:14px 8px;font-size:12px;color:var(--muted)}
 .svc-search .inp{width:210px;padding-right:28px}
 .svc-search.on .inp{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600}
 .svc-search.on svg{color:var(--accent)}
@@ -1043,7 +1055,7 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
     <select class="inp" id="periodSel" aria-label="Período" title="Período"></select>
     <select class="inp" id="tipoSel" aria-label="Tipo de manutenção" title="Tipo de manutenção" hidden></select>
     <div class="search svc-search" id="svcBox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><input class="inp" id="svcSearch" list="svcList" placeholder="Filtrar serviço…" autocomplete="off" aria-label="Filtrar por serviço (digitação livre)" title="Digite parte do nome do serviço (ex.: freio, pneu, óleo) e tecle Enter"><datalist id="svcList"></datalist><button type="button" class="svc-x" id="svcX" aria-label="Limpar filtro de serviço" title="Limpar serviço">×</button><span class="svc-n" id="svcN"></span></div>
-    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="inp" id="plateSearch" list="plateList" placeholder="Filtrar placa…" autocomplete="off" aria-label="Filtrar placa"><datalist id="plateList"></datalist></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="inp" id="plateSearch" placeholder="Filtrar placas…" autocomplete="off" aria-label="Filtrar placas (seleção múltipla)" aria-haspopup="listbox" aria-expanded="false"><svg class="ps-car" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg><div class="ps-pn" id="psPn" role="listbox" aria-multiselectable="true" hidden></div></div>
     <div class="chip" id="chip"><span id="chipTxt"></span><button type="button" id="chipX" aria-label="Limpar filtro">×</button></div>
   </div>
   <div class="hb-acts">
@@ -1563,6 +1575,7 @@ const semColCusto=(h,rows,i)=>verCusto()?[h,rows]:[h.filter((_,j)=>j!==i),rows.m
 
 /* ================= MODELO ================= */
 let RAW=null;        // {os:[...], meta:{}}
+const PS=new Set();let PLATES=[];
 let PERIOD='all', F=null, PAGE='overview', REF_MODE='today';
 let MODEL=null;      // derivado para o período
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -1832,6 +1845,7 @@ function derive(){
 function filtered(){
   let V=MODEL.vehicles,R=MODEL.recs,O=MODEL.O,RP=MODEL.repeats,E=MODEL.E,A=MODEL.A||[];
   if(PERIOD!=='all')V=V.filter(v=>v.atendimentos>0);
+  if(PS.size){const ok=p=>PS.has(p);V=V.filter(v=>ok(v.placa));R=R.filter(r=>ok(r.placa));RP=RP.filter(r=>ok(r.placa));O=O.filter(o=>ok(o.p));E=E.filter(e=>ok(e.p));A=A.filter(a=>ok(a.p))}
   if(F){
     // custo: placa/marca/modelo/tipo/proprietário filtram pela placa da saída; serviço/técnico pelas OS correspondentes
     const eBy={plate:e=>e.p===F.value,brand:e=>marcaOf(e.p)===F.value,model:e=>modeloOf(e.p)===F.value,vtype:e=>tipoOf(e.p)===F.value,owner:e=>propOf(e.p)===F.value,group:e=>grupoOf(e.p)===F.value}[F.kind];
@@ -2647,7 +2661,7 @@ function buildPeriods(){const ms=monthsOf(RAW.os).reverse();
   const hj=new Date(),pad=n=>String(n).padStart(2,'0');
   $('#periodSel').innerHTML=`<option value="all">Todo o período</option><option value="today">Hoje (${pad(hj.getDate())}/${pad(hj.getMonth()+1)})</option><option value="last30">Últimos 30 dias</option><option value="last90">Últimos 90 dias</option><option value="last180">Últimos 180 dias</option><optgroup label="Mês">${ms.map(m=>`<option value="${m}">${monLabel(m)}</option>`).join('')}</optgroup>`;
   if(![...$('#periodSel').options].some(o=>o.value===PERIOD))PERIOD='all';$('#periodSel').value=PERIOD}
-function buildPlates(){$('#plateList').innerHTML=[...new Set(RAW.os.map(o=>o.p))].sort().map(p=>`<option value="${p}">`).join('');
+function buildPlates(){PLATES=[...new Set(RAW.os.map(o=>o.p))].sort();PS.clear();psSync();
   const cnt=new Map();RAW.os.forEach(o=>Object.keys(o.t).forEach(t=>cnt.set(t,(cnt.get(t)||0)+1)));
   $('#svcList').innerHTML=[...cnt].sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}" label="${num(n)} OS">`).join('')}
 function applySvc(v){v=String(v||'').trim();
@@ -2732,7 +2746,7 @@ let TIPO='';// filtro do topo: tipo de manutenção ('' = todos)
 
 /* eventos */
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='tipoSel'){TIPO=e.target.value;if(typeof MODEL!=='undefined'&&MODEL){F=null;derive();destroyAll();renderAll()}}});
-$('#chipX').onclick=()=>{F=null;$('#plateSearch').value='';renderAll()};
+$('#chipX').onclick=()=>{F=null;renderAll()};
 $('#periodSel').onchange=e=>{PERIOD=e.target.value;derive();destroyAll();renderAll()};
 {let tm=null;const si=$('#svcSearch');
   si.addEventListener('input',()=>{clearTimeout(tm);const v=si.value;
@@ -2740,8 +2754,24 @@ $('#periodSel').onchange=e=>{PERIOD=e.target.value;derive();destroyAll();renderA
     const exact=[...$('#svcList').options].some(o=>o.value===v);tm=setTimeout(()=>applySvc(si.value),exact?0:700)});
   si.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(tm);applySvc(si.value)}else if(e.key==='Escape'){clearTimeout(tm);si.value='';applySvc('')}});
   $('#svcX').onclick=()=>{clearTimeout(tm);si.value='';applySvc('');si.focus()}}
-$('#plateSearch').addEventListener('change',e=>{const v=e.target.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return;if(MODEL.vehicles.some(x=>x.placa===v)){F={kind:'plate',value:v};renderAll()}else{e.target.setCustomValidity('Placa não encontrada');e.target.reportValidity();setTimeout(()=>e.target.setCustomValidity(''),1500)}});
-$('#plateSearch').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.dispatchEvent(new Event('change'))});
+// v5.3: seleção múltipla de placas na caixa de busca ("N placas selecionadas"), sem chip
+const psLabel=()=>{const n=PS.size;return n?`${n} ${n===1?'placa selecionada':'placas selecionadas'}`:''};
+function psSync(){const i=$('#plateSearch');if(!i)return;i.classList.toggle('has',PS.size>0);if(document.activeElement!==i||$('#psPn').hidden)i.value=psLabel()}
+function psRender(){const pn=$('#psPn'),i=$('#plateSearch'),q=normTxt(i.value===psLabel()?'':i.value).replace(/[^A-Z0-9 ]/g,'');
+  const vm=new Map((MODEL&&MODEL.vehicles||[]).map(v=>[v.placa,v]));
+  const info=p=>{const v=vm.get(p);return v?`${v.marca||''} ${v.modelo||''}`.trim():''};
+  let L=PLATES.filter(p=>!q||p.includes(q.replace(/ /g,''))||normTxt(info(p)).includes(q));
+  L.sort((a,b)=>(PS.has(b)-PS.has(a))||(a<b?-1:1));const tot=L.length;L=L.slice(0,120);
+  pn.innerHTML=`<div class="ps-hd"><span>${PS.size?psLabel():'Marque uma ou mais placas'}</span>${PS.size?'<button type="button" data-clr>Limpar seleção</button>':''}</div>`+(L.length?L.map(p=>`<div class="ps-it${PS.has(p)?' on':''}" role="option" aria-selected="${PS.has(p)}" data-p="${p}"><i>✓</i><b>${p}</b><span>${esc(info(p))}</span></div>`).join('')+(tot>L.length?`<div class="ps-em">+${tot-L.length} placas — continue digitando para filtrar</div>`:''):'<div class="ps-em">Nenhuma placa encontrada</div>')}
+function psOpen(on){const pn=$('#psPn'),i=$('#plateSearch');pn.hidden=!on;i.setAttribute('aria-expanded',String(on));if(on){i.value='';psRender()}else psSync()}
+function psApply(){psSync();destroyAll();renderAll()}
+{const i=$('#plateSearch'),pn=$('#psPn');
+ i.addEventListener('focus',()=>{if(pn.hidden)psOpen(true)});i.addEventListener('click',()=>{if(pn.hidden)psOpen(true)});
+ i.addEventListener('input',()=>{if(pn.hidden)pn.hidden=false;psRender()});
+ pn.addEventListener('mousedown',e=>e.preventDefault());
+ pn.addEventListener('click',e=>{if(e.target.closest('[data-clr]')){PS.clear();psRender();psApply();return}const it=e.target.closest('.ps-it');if(!it)return;const p=it.dataset.p;PS.has(p)?PS.delete(p):PS.add(p);psRender();psApply()});
+ i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=i.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(v&&PLATES.includes(v)){PS.has(v)?PS.delete(v):PS.add(v);i.value='';psRender();psApply();psOpen(true)}else if(v){i.setCustomValidity('Placa não encontrada');i.reportValidity();setTimeout(()=>i.setCustomValidity(''),1500)}}else if(e.key==='Escape'&&!pn.hidden){e.stopPropagation();psOpen(false);i.blur()}},true);
+ document.addEventListener('mousedown',e=>{if(!pn.hidden&&!e.target.closest('.search')){psOpen(false)}})}
 document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p&&p.classList.contains('plate')){setFilter('plate',p.dataset.p);return}
   const t=e.target.closest('.plate[data-t]');if(t){setFilter('task',t.dataset.t);return}
   const k=e.target.closest('.plate[data-k]');if(k){setFilter('tech',k.dataset.k);return}
