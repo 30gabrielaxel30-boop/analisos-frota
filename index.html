@@ -147,6 +147,18 @@ body.collapsed .collapse-ic{transform:rotate(180deg)}
 .ps-it.on i{background:var(--accent);border-color:var(--accent);color:#161618;font-weight:800}
 .ps-it b{font-weight:600;letter-spacing:.02em}.ps-it span{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps-em{padding:14px 8px;font-size:12px;color:var(--muted)}
+.eqc-hd{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:space-between}.eqc-hd h3{margin:0}.eqc-hd p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.eqc-seg{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.eqc-seg button{all:unset;cursor:pointer;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:12.5px;color:var(--muted)}
+.eqc-seg button i{font-style:normal;opacity:.7;font-weight:500;margin-left:6px}.eqc-seg button.on{background:var(--accent);border-color:var(--accent);color:#161618}.eqc-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eqc-kp{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.eqc-kp>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.eqc-kp span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.eqc-kp b{display:block;font-size:20px;margin:4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqc-kp small{color:var(--muted);font-size:11.5px}
+.eqc-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.eqc-bx{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.eqc-bx h4{margin:0;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.eqc-bx h4 .inp{font-size:12px;padding:5px 9px;max-width:100%;text-transform:none;letter-spacing:0;font-weight:400}.eqc-bx>p{margin:3px 0 10px;color:var(--muted);font-size:12px}
+.eqc-r{display:grid;grid-template-columns:minmax(120px,170px) 1fr 104px;gap:12px;align-items:center;margin:8px 0}.eqc-r .n{display:flex;align-items:center;gap:8px;min-width:0}.eqc-r .n em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eqc-av{flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent);display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--accent)}
+.eqc-t{height:20px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:6px;position:relative}.eqc-t i{display:block;height:100%;border-radius:6px;background:var(--accent);transition:width .5s}.eqc-t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.75}
+.eqc-r .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.eqc-lg{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:10px}.eqc-lg s{text-decoration:none;display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.eqc-up{color:#16a34a;font-weight:600}.eqc-dn{color:#dc2626;font-weight:600}.eqc-note{margin-top:12px;color:var(--muted);font-size:11.5px}.eqc-em{padding:26px 8px;text-align:center;color:var(--muted)}.eqc-em .btn{margin-top:12px}
+.eqc table td.n,.eqc table th.n{text-align:right;white-space:nowrap}
+@media(max-width:900px){.eqc-kp{grid-template-columns:1fr 1fr}.eqc-2{grid-template-columns:1fr}}
 .ms{position:relative;display:inline-block}.ms-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:160px;cursor:pointer;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:8px 12px;font-size:13px;transition:border-color .15s,box-shadow .15s}
 .ms-b:focus-visible,.ms.open .ms-b{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.ms-b.has{color:var(--accent);font-weight:600}.ms-b svg{width:14px;height:14px;flex:none;opacity:.7;transition:transform .2s}.ms.open .ms-b svg{transform:rotate(180deg)}
 .ms-pn{width:max-content;min-width:100%;max-width:300px}.ms-pn .ps-it em{font-style:normal}.ms-pn .ps-it .ls-b{pointer-events:none}
@@ -1242,6 +1254,7 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
   </section>
   <section class="page" data-page="equipe">
     <div class="grid c2">
+      <div class="card full eqc" id="eqCmp"></div>
       <div class="card"><div class="card-h"><div><h3>OS atendidas por técnico</h3><p>OS distintas com participação do técnico</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="eqOs"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3>Horas apontadas por técnico</h3><p>Soma de “Minutos (raw)” do técnico</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="eqHours"></canvas></div></div>
       <div class="card full"><div class="card-h"><div><h3>Horas por técnico e mês</h3><p>Distribuição da carga de trabalho ao longo do tempo</p></div><span class="tag">Clique para detalhar</span></div><div class="hm-wrap" id="eqHeat"></div></div>
@@ -1576,7 +1589,7 @@ const PAGES=[
  {id:'frota',t:'Frota',s:'Atendimentos, tempo sem manutenção, fila de prioridade, serviços e marcas por veículo',ic:'truck'},
  {id:'tarefas',t:'Serviços',s:'Volume, esforço e reincidência por tipo de serviço',ic:'wrench'},
  {id:'reinc',t:'Reincidência e retrabalho',c:'Reincidência',s:'O mesmo serviço repetido na mesma placa e as repetições em intervalo curto',ic:'repeat'},
- {id:'equipe',t:'Equipe técnica',c:'Equipe',s:'Carga de trabalho e tempo de execução por técnico',ic:'users'},
+ {id:'equipe',t:'Equipe técnica',c:'Equipe',s:'Comparativo por setor, carga de trabalho e tempo de execução por técnico',ic:'users'},
  {id:'prev',t:'Preventivas',s:'Cronograma de revisões por km: quanto falta, registro das revisões e histórico',ic:'clip'},
  {id:'ferr',t:'Cadastro de ferramentas',c:'Cadastro',s:'Cadastro e situação das ferramentas da oficina',ic:'toolbox',g:'fer'},
  {id:'cau',t:'Cautela',s:'Termo de cautela para impressão e assinatura',ic:'signdoc',g:'fer'},
@@ -2174,7 +2187,7 @@ function orphansInScope(){const L=RAW.orphans||[];if(!L.length||SVC)return[];
   const ref=MODEL.ref;let lo=null;if(PERIOD.startsWith('last')){const d=new Date(ref);d.setDate(d.getDate()-+PERIOD.slice(4));lo=iso(d)}
   const today=iso(new Date());
   return L.filter(r=>(!F||r.k===F.value)&&(PERIOD==='all'||(PERIOD==='today'?r.d===today:lo?r.d>lo:r.d.slice(0,7)===PERIOD)))}
-R_.equipe=f=>{const m=new Map();
+R_.equipe=f=>{eqCompare(f);const m=new Map();
   for(const o of f.O)for(const k of o.k){if(!m.has(k))m.set(k,{k,os:0,min:0,pl:new Set(),tasks:0,days:new Set()});const x=m.get(k);x.os++;x.min+=o.km[k]||0;x.pl.add(o.p);x.tasks+=Object.keys(o.t).filter(svcMatch).length;(o.kd&&o.kd[k]||[o.d]).forEach(d=>x.days.add(d))}
   const orph=orphansInScope(),on=new Set();
   for(const r of orph){if(!m.has(r.k))m.set(r.k,{k:r.k,os:0,min:0,pl:new Set(),tasks:0,days:new Set()});const x=m.get(r.k);const key=r.k+'\u0001'+r.n;if(!on.has(key)){on.add(key);x.os++}x.min+=r.min;x.tasks+=r.tasks;x.days.add(r.d)}
@@ -2368,6 +2381,79 @@ function vhOpen(){const tot=new Map();for(const o of RAW.os||[])for(const k of o
   ov.querySelector('#vhQ').addEventListener('input',e=>{const q=normTxt(e.target.value);ov.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!!q&&!normTxt(tr.dataset.k).includes(q))});
   ov.querySelector('#vhQ').focus()}
 $('#vhBtn').addEventListener('click',vhOpen);
+/* ===== v5.5: cadastro de técnicos (setor e função) e comparativo por frente de serviço ===== */
+let EQT={};try{EQT=JSON.parse(ls.get('pm-eqt')||'{}')||{}}catch(e){EQT={}}
+let EQ_SET='',EQ_SV='';
+const eqtKey=k=>normTxt(k||'').trim();
+const eqtMap=()=>{const m=new Map();for(const[k,v]of Object.entries(EQT))m.set(eqtKey(k),{nome:k,setor:v.setor||'',funcao:v.funcao||''});return m};
+const EQT_SUG=['Borracharia','Elétrica','Mecânica','Funilaria','Lubrificação'];
+function eqtSave(k,setor,funcao){setor=(setor||'').trim();funcao=(funcao||'').trim();const kk=eqtKey(k);
+  for(const o of Object.keys(EQT))if(o!==k&&eqtKey(o)===kk){delete EQT[o];if(SB_ON)SB.req('equipe_tecnicos?tecnico=eq.'+encodeURIComponent(o),{method:'DELETE'}).catch(()=>{})}
+  if(setor||funcao)EQT[k]={setor,funcao};else delete EQT[k];ls.set('pm-eqt',JSON.stringify(EQT));
+  if(SB_ON)((setor||funcao)?SB.req('equipe_tecnicos',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({tecnico:k,setor,funcao})}):SB.req('equipe_tecnicos?tecnico=eq.'+encodeURIComponent(k),{method:'DELETE'})).catch(e=>{const st=$('#eqtSt');if(st){st.style.color='var(--crit)';st.textContent='Não gravou no Supabase: '+e.message}})}
+function eqtOpen(){const tot=new Map();for(const o of RAW.os||[])for(const k of o.k)tot.set(k,(tot.get(k)||0)+(o.km[k]||0));
+  const reg=eqtMap(),porKey=new Map();for(const k of tot.keys())porKey.set(eqtKey(k),k);for(const r of reg.values())if(!porKey.has(eqtKey(r.nome)))porKey.set(eqtKey(r.nome),r.nome);
+  porKey.delete('A DEFINIR');const nomes=[...porKey.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const setores=[...new Set([...EQT_SUG,...Object.values(EQT).map(v=>v.setor).filter(Boolean)])];
+  const linha=k=>{const r=reg.get(eqtKey(k))||{setor:'',funcao:''};return`<tr data-k="${esc(k)}"><td>${esc(k)}</td><td class="n">${fmtH((tot.get(k)||0)/60)}</td><td><input class="inp sm" data-f="funcao" value="${esc(r.funcao)}" placeholder="Ex.: Borracheiro" style="width:150px;text-align:left"></td><td><input class="inp sm" data-f="setor" list="eqtSet" value="${esc(r.setor)}" placeholder="Ex.: Borracharia" style="width:150px;text-align:left"></td></tr>`};
+  const ov=document.createElement('div');ov.className='vh-ov';
+  ov.innerHTML=`<div class="vh-box" role="dialog" aria-label="Cadastro de técnicos" style="width:min(860px,100%)"><div class="vh-hd"><div><h3>Cadastro de técnicos</h3><p>Informe a função e o setor de cada um. O painel reconhece o técnico pelo nome (sem diferenciar maiúsculas e acentos) sempre que a planilha for importada.</p></div><button class="btn sm vh-x" type="button" data-x>Fechar</button></div>
+    <div class="vh-tb" style="display:flex;gap:8px"><input class="inp" id="eqtQ" placeholder="Buscar técnico…"><input class="inp" id="eqtNew" placeholder="Novo técnico (nome como vem na planilha)" style="max-width:300px"><button class="btn" type="button" id="eqtAdd">Adicionar</button></div>
+    <div class="vh-bd"><table><thead><tr><th>Técnico</th><th class="n">Horas apontadas</th><th>Função</th><th>Setor</th></tr></thead><tbody id="eqtBody">${nomes.map(linha).join('')}</tbody></table><datalist id="eqtSet">${setores.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+    <div class="vh-ft"><span id="eqtSt">Gravado ao sair do campo.</span><button class="btn" type="button" data-x>Concluir</button></div></div>`;
+  document.body.appendChild(ov);
+  const fechar=()=>{ov.remove();destroyAll();renderAll()};
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]'))fechar()});
+  ov.addEventListener('change',e=>{const i=e.target.closest('tbody input');if(!i)return;const tr=i.closest('tr');eqtSave(tr.dataset.k,tr.querySelector('[data-f=setor]').value,tr.querySelector('[data-f=funcao]').value);const st=ov.querySelector('#eqtSt');st.style.color='';st.textContent='Gravado.'});
+  ov.querySelector('#eqtQ').addEventListener('input',e=>{const q=normTxt(e.target.value);ov.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!!q&&!normTxt(tr.dataset.k).includes(q))});
+  const add=()=>{const i=ov.querySelector('#eqtNew'),n=i.value.trim().replace(/\s+/g,' ');if(!n)return;const ex=[...ov.querySelectorAll('tbody tr')].find(tr=>eqtKey(tr.dataset.k)===eqtKey(n));
+    if(ex){ex.querySelector('[data-f=setor]').focus();ex.scrollIntoView({block:'center'})}else{ov.querySelector('tbody').insertAdjacentHTML('afterbegin',linha(n));ov.querySelector('tbody tr input').focus()}i.value=''};
+  ov.querySelector('#eqtAdd').addEventListener('click',add);ov.querySelector('#eqtNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+  ov.querySelector('#eqtQ').focus()}
+const eqIni=n=>{const p=n.trim().split(/\s+/);return((p[0]||'')[0]||'')+((p.length>1?p[p.length-1][0]:'')||'')};
+function eqCompare(f){const box=$('#eqCmp');if(!box)return;
+  const reg=eqtMap(),head=(extra='')=>`<div class="eqc-hd"><div><h3>Comparativo por frente de serviço</h3><p>Técnicos do mesmo setor lado a lado: horas apontadas e tempo médio de execução${extra}</p></div><button class="btn" type="button" data-act="cad">Cadastrar técnicos</button></div>`;
+  const T_=new Map();for(const o of f.O)for(const k of o.k){if(eqtKey(k)==='A DEFINIR')continue;const x=T_.get(k)||{k,min:0};x.min+=o.km[k]||0;T_.set(k,x)}
+  if(!T_.size){box.innerHTML=head()+'<div class="eqc-em">A base não possui a coluna Técnico.</div>';return}
+  if(!reg.size){box.innerHTML=head()+'<div class="eqc-em">Cadastre o setor e a função dos técnicos para comparar quem é da mesma frente de serviço.<br><button class="btn primary" type="button" data-act="cad">Cadastrar técnicos</button></div>';return}
+  const setorOf=k=>{const r=reg.get(eqtKey(k));return r&&r.setor?r.setor:''};
+  const setores=[...new Set([...T_.keys()].map(setorOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const nSem=[...T_.keys()].filter(k=>!setorOf(k)).length,all=T_.size;
+  const opts=[...setores.map(x=>[x,x,[...T_.keys()].filter(k=>setorOf(k)===x).length]),...(nSem?[['__none','Sem setor',nSem]]:[]),['__all','Todos',all]];
+  if(!opts.some(o=>o[0]===EQ_SET))EQ_SET=opts[0][0];
+  const sel=[...T_.values()].filter(t=>EQ_SET==='__all'||(EQ_SET==='__none'?!setorOf(t.k):setorOf(t.k)===EQ_SET)).sort((a,b)=>b.min-a.min);
+  const keys=new Set(sel.map(t=>eqtKey(t.k)));
+  const osSet=new Set(f.O.map(o=>String(o.n)));
+  const SV=(typeof SERVS!=='undefined'?SERVS:[]).filter(a=>a[11]&&a[3]&&(+a[12]||0)>0&&osSet.has(String(a[0]))&&keys.has(eqtKey(a[11])));
+  const H=sel.map(t=>t.min/60),totH=sumBy(H,x=>x),avgH=sel.length?totH/sel.length:0,maxH=Math.max(1,...H);
+  const nExec=SV.length;
+  // serviços do setor: média por técnico (mín. 2 execuções por técnico; serviço precisa de 2+ técnicos)
+  const sm=new Map();for(const a of SV){const sv=a[3],tk=eqtKey(a[11]);if(!sm.has(sv))sm.set(sv,{sv,min:0,n:0,by:new Map()});const x=sm.get(sv);const m=(+a[12])*60;x.min+=m;x.n++;const b=x.by.get(tk)||{min:0,n:0};b.min+=m;b.n++;x.by.set(tk,b)}
+  const SL=[...sm.values()].filter(x=>[...x.by.values()].filter(b=>b.n>=2).length>=2).sort((a,b)=>b.n-a.n).slice(0,12);
+  if(!SL.some(x=>x.sv===EQ_SV))EQ_SV=SL[0]?SL[0].sv:'';
+  const cur=SL.find(x=>x.sv===EQ_SV),nomeDe=tk=>(sel.find(t=>eqtKey(t.k)===tk)||{k:tk}).k;
+  const cv=cur?sel.map(t=>{const b=cur.by.get(eqtKey(t.k));return{k:t.k,v:b&&b.n>=2?b.min/b.n:null,n:b?b.n:0}}).filter(x=>x.v!=null).sort((a,b)=>a.v-b.v):[];
+  const avgS=cur?cur.min/cur.n:0,maxS=Math.max(1,...cv.map(x=>x.v),avgS);
+  const top=sel[0],fast=cv[0];
+  const row=(k,w,mk,val,color)=>`<div class="eqc-r"><div class="n" title="${esc(k)}"><span class="eqc-av">${esc(eqIni(k)).toUpperCase()}</span><em>${esc(k)}</em></div><div class="eqc-t"><i style="width:${w}%${color?';background:'+color:''}"></i><u style="left:${mk}%"></u></div><span class="v">${val}</span></div>`;
+  const dl=(v,a)=>{if(!a)return'';const p=(v-a)/a*100;if(Math.abs(p)<.5)return' <span class="mut">0%</span>';return` <span class="${p<0?'eqc-up':'eqc-dn'}">${p>0?'+':'−'}${Math.round(Math.abs(p))}%</span>`};
+  const cols=sel.slice(0,8);
+  const tbl=SL.length?`<div class="table-wrap"><table><thead><tr><th>Serviço</th><th class="n">Execuções</th><th class="n">Média do setor</th>${cols.map(t=>`<th class="n" title="${esc(t.k)}">${esc(t.k.split(' ')[0])} ${esc((t.k.split(' ').slice(-1)[0]||'')[0]||'')}.</th>`).join('')}</tr></thead><tbody>${SL.map(x=>{const a=x.min/x.n;return`<tr><td>${esc(x.sv)}</td><td class="n">${num(x.n)}</td><td class="n">${num(Math.round(a))} min</td>${cols.map(t=>{const b=x.by.get(eqtKey(t.k));return b&&b.n>=2?`<td class="n">${num(Math.round(b.min/b.n))}${dl(b.min/b.n,a)}</td>`:'<td class="n mut">—</td>'}).join('')}</tr>`}).join('')}</tbody></table></div>`:'';
+  const tit=EQ_SET==='__all'?'todos os técnicos':EQ_SET==='__none'?'técnicos sem setor':EQ_SET;
+  box.innerHTML=head()+`<div class="eqc-seg" role="group" aria-label="Setor">${opts.map(o=>`<button type="button" data-set="${esc(o[0])}" class="${o[0]===EQ_SET?'on':''}" aria-pressed="${o[0]===EQ_SET}">${esc(o[1])}<i>${o[2]}</i></button>`).join('')}</div>
+   <div class="eqc-kp"><div><span>Horas apontadas</span><b>${fmtH(totH)}</b><small>média de ${fmtH(avgH)} por técnico</small></div>
+    <div><span>Serviços executados</span><b>${SERVS.length?num(nExec):'—'}</b><small>${SERVS.length?(sel.length?num(Math.round(nExec/sel.length))+' por técnico em média':''):'precisa da planilha no formato padrão'}</small></div>
+    <div><span>Mais horas</span><b title="${esc(top?top.k:'')}">${top?esc(top.k.split(' ')[0]+' '+(top.k.split(' ').length>1?top.k.split(' ').slice(-1)[0][0]+'.':'')):'—'}</b><small>${top?`${fmtH(top.min/60)}${sel.length>1&&avgH?` · ${top.min/60>=avgH?Math.round((top.min/60/avgH-1)*100)+'% acima':Math.round((1-top.min/60/avgH)*100)+'% abaixo'} da média`:''}`:''}</small></div>
+    <div><span>Mais rápido${cur?' · '+esc(cur.sv.length>22?cur.sv.slice(0,21)+'…':cur.sv):''}</span><b>${fast?esc(fast.k.split(' ')[0]+' '+(fast.k.split(' ').length>1?fast.k.split(' ').slice(-1)[0][0]+'.':'')):'—'}</b><small>${fast?`${num(Math.round(fast.v))} min · ${Math.round((1-fast.v/avgS)*100)}% abaixo da média`:'sem serviço com 2+ técnicos'}</small></div></div>
+   <div class="eqc-2"><div class="eqc-bx"><h4>Horas apontadas por técnico</h4><p>Soma do tempo apontado · linha = média de ${esc(tit)} (${fmtH(avgH)})</p>
+     ${sel.length?sel.map(t=>row(t.k,t.min/60/maxH*100,avgH/maxH*100,fmtH(t.min/60))).join(''):'<div class="eqc-em">Nenhum técnico neste setor no período.</div>'}
+     <div class="eqc-lg"><span><s style="background:var(--accent)"></s>Horas apontadas</span><span><s style="background:var(--ink)"></s>Média do setor</span></div></div>
+    <div class="eqc-bx"><h4>Tempo médio por serviço ${SL.length?`<select class="inp" id="eqSv" aria-label="Serviço">${SL.map(x=>`<option value="${esc(x.sv)}"${x.sv===EQ_SV?' selected':''}>${esc(x.sv)}</option>`).join('')}</select>`:''}</h4><p>${cur?`Minutos por execução · verde = mais rápido que a média do setor (${num(Math.round(avgS))} min), vermelho = mais lento`:'Precisa de um serviço com 2+ execuções em pelo menos 2 técnicos do setor.'}</p>
+     ${cv.map(x=>row(x.k,x.v/maxS*100,avgS/maxS*100,num(Math.round(x.v))+' min',x.v<=avgS?'#22c58b':'#ef6a6a')).join('')}
+     ${cur?'<div class="eqc-lg"><span><s style="background:#22c58b"></s>Abaixo da média</span><span><s style="background:#ef6a6a"></s>Acima da média</span><span><s style="background:var(--ink)"></s>Média do setor</span></div>':''}</div></div>
+   ${tbl?`<div class="eqc-bx"><h4>Comparativo por serviço · ${esc(tit)}</h4><p>Minutos médios por execução e diferença para a média do setor · só técnicos com 2+ execuções do serviço${sel.length>8?' · 8 primeiros por horas':''}</p>${tbl}</div>`:''}`}
+{const b=document.getElementById('eqCmp');if(b){b.addEventListener('click',e=>{if(e.target.closest('[data-act=cad]'))return eqtOpen();const x=e.target.closest('[data-set]');if(x){EQ_SET=x.dataset.set;eqCompare(filtered())}});
+  b.addEventListener('change',e=>{if(e.target.id==='eqSv'){EQ_SV=e.target.value;eqCompare(filtered())}})}}
 $('#csVh').addEventListener('change',e=>{VH=Math.max(0,+e.target.value||0);ls.set('pm-vh',String(VH));destroyAll();renderAll()});
 
 /* ---------- Versões ---------- */
@@ -3514,6 +3600,7 @@ async function startOnline(){SB.load();if(!SB.sess){gate('login');return}
       if(sv.length){SERVS=sv.map(servFromDb);anexarTipos(osB,SERVS)}}catch(e){console.warn('os_servicos indisponível (rode a migration v4.8):',e.message)}
     loadRaw(osB,{fonte:cO?cO.arquivo:'Supabase',quando:cO?fmtTs(cO.feito_em):'—',linhas:os.length});
     $('#importStatus').textContent=`Base do Supabase: ${cO?cO.arquivo:''} · atualizada em ${cO?fmtTs(cO.feito_em):'—'}`;
+    if(podeVer('equipe'))try{const et=await SB.todos('equipe_tecnicos?select=tecnico,setor,funcao&order=tecnico');EQT=Object.fromEntries(et.map(r=>[r.tecnico,{setor:r.setor||'',funcao:r.funcao||''}]));ls.set('pm-eqt',JSON.stringify(EQT))}catch(e){console.warn('equipe_tecnicos indisponível:',e.message)}
     if(podeVer('custos'))try{const vt=await SB.todos('valor_hora?select=tecnico,valor&order=tecnico');VHT=Object.fromEntries(vt.map(r=>[r.tecnico,+r.valor]));ls.set('pm-vht',JSON.stringify(VHT))}catch(e){console.warn('valor_hora indisponível:',e.message)}
     if(podeVer('prev'))await PV2.carregar();applyRole();gateHide();go(ls.get('pm-page')||'overview');
   }catch(err){if(!SB.sess)gate('login',err.message,'err');else gate('erro','Não foi possível carregar: '+err.message,'err')}}
