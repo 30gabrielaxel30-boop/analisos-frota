@@ -147,6 +147,9 @@ body.collapsed .collapse-ic{transform:rotate(180deg)}
 .ps-it.on i{background:var(--accent);border-color:var(--accent);color:#161618;font-weight:800}
 .ps-it b{font-weight:600;letter-spacing:.02em}.ps-it span{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps-em{padding:14px 8px;font-size:12px;color:var(--muted)}
+.ms{position:relative;display:inline-block}.ms-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:160px;cursor:pointer;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:8px 12px;font-size:13px;transition:border-color .15s,box-shadow .15s}
+.ms-b:focus-visible,.ms.open .ms-b{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.ms-b.has{color:var(--accent);font-weight:600}.ms-b svg{width:14px;height:14px;flex:none;opacity:.7;transition:transform .2s}.ms.open .ms-b svg{transform:rotate(180deg)}
+.ms-pn{width:max-content;min-width:100%;max-width:300px}.ms-pn .ps-it em{font-style:normal}.ms-pn .ps-it .ls-b{pointer-events:none}
 .svc-search .inp{width:210px;padding-right:28px}
 .svc-search.on .inp{border-color:var(--accent);background:var(--accent-soft);color:var(--ink);font-weight:600}
 .svc-search.on svg{color:var(--accent)}
@@ -255,7 +258,7 @@ body.pg-lista #kpis{display:none!important}
 .ls-x{all:unset;cursor:pointer;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line,rgba(255,255,255,.12));transition:.15s}
 .ls-x:hover{color:var(--accent);border-color:var(--accent)}.ls-x svg{width:16px;height:16px;transition:transform .2s}.ls-r.open .ls-x{color:var(--accent);border-color:var(--accent)}.ls-r.open .ls-x svg{transform:rotate(180deg)}.ls-x[disabled]{opacity:.3;cursor:default}
 .ls-d td{padding:0!important;background:color-mix(in srgb,var(--accent) 4%,transparent)}
-.ls-sv{display:grid;grid-template-columns:minmax(180px,2.2fr) minmax(140px,1.4fr) 110px 110px minmax(150px,1.3fr);gap:6px 16px;padding:9px 16px 9px 28px;font-size:12.5px;border-top:1px solid var(--line,rgba(255,255,255,.06));align-items:center}
+.ls-sv{display:grid;grid-template-columns:minmax(170px,2fr) minmax(130px,1.3fr) minmax(140px,1.2fr) 90px 90px minmax(150px,1.2fr);gap:6px 16px;padding:9px 16px 9px 28px;font-size:12.5px;border-top:1px solid var(--line,rgba(255,255,255,.06));align-items:center}
 .ls-sv:first-child{border-top:0}.ls-sv b{font-weight:600}.ls-sv span em{display:block;font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .ls-sv.hd{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-top:12px;padding-bottom:4px}
 .ls-pg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px 2px;font-size:12px;color:var(--muted)}.ls-pg .btn{padding:4px 12px}
@@ -1167,22 +1170,32 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
     <div class="grid c2">
       <div class="card"><div class="card-h"><div><h3>Ranking de atendimentos por veículo</h3><p>Todas as placas · 15 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="frRank"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3>Horas-homem por veículo</h3><p>Soma do tempo de todos os técnicos · 15 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="frHours"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>Distribuição de atendimentos por veículo</h3><p>Quantas placas estão em cada faixa de frequência</p></div></div><div class="cw h260"><canvas id="frHist"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>Concentração da demanda</h3><p id="frConcSub">Quanto da demanda vem de poucos veículos</p></div></div><div class="cw h260"><canvas id="frConc"></canvas></div></div>
-      <div class="card full"><div class="card-h"><div><h3>Todos os veículos</h3><p>Clique na placa para filtrar o painel inteiro</p></div>
-        <div class="toolbar"><input class="inp" id="frQ" placeholder="Buscar placa, marca ou modelo…"><select class="inp" id="frSort"><option value="atendimentos">Mais atendimentos</option><option value="custo" class="cost-only">Maior custo de peças</option><option value="horas">Mais horas-homem</option><option value="tipos">Mais tipos reincidentes</option><option value="dias">Mais dias sem manutenção</option></select><button class="btn" data-export="frota" type="button">Exportar CSV</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Placa</th><th>Marca / Modelo</th><th>Tipo</th><th class="n">Atendimentos</th><th class="n">Dias com OS</th><th class="n">Horas-homem</th><th class="n cost-only">Peças (R$)</th><th>Última manutenção</th><th class="n">Dias sem</th><th>Classificação</th><th class="n">Tipos reincidentes</th></tr></thead><tbody id="frRows"></tbody></table></div><div class="tcount" id="frCount"></div></div>
     </div>
   </section>
 
   <!-- FROTA (continuação): tempo sem manutenção -->
   <section class="page" data-page="frota" data-part="Tempo sem manutenção">
     <div class="grid c2">
-      <div class="card"><div class="card-h"><div><h3>Veículos há mais tempo sem manutenção</h3><p>Dias desde a última OS · 15 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="agTop"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>Atendimentos por tipo de veículo</h3><p>OS e veículos atendidos por tipo do cadastro</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="frTipo"></canvas></div></div>
+      <div class="card full"><div class="card-h"><div><h3>Veículos há mais tempo sem manutenção</h3><p>Dias desde a última OS · 15 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="agTop"></canvas></div></div>
       <div class="card full"><div class="card-h"><div><h3>Veículos sem manutenção há mais de 15 dias</h3><p>Última OS registrada por placa</p></div>
         <div class="toolbar"><input class="inp" id="agQ" placeholder="Buscar placa…"><select class="inp" id="agCls"><option value="">Todas as classificações</option><option>Urgente</option><option>Alerta</option><option>Médio</option></select><button class="btn" data-export="aging" type="button">Exportar CSV</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>Placa</th><th>Última manutenção</th><th class="n">Dias sem manutenção</th><th>Classificação</th><th class="n">Atendimentos</th><th class="n">Tipos reincidentes</th></tr></thead><tbody id="agRows"></tbody></table></div><div class="tcount" id="agCount"></div></div>
+    </div>
+  </section>
+
+  <!-- FROTA (continuação): fila de prioridade -->
+  <section class="page" data-page="frota" data-part="Prioridades">
+    <div class="grid">
+      <div class="card full"><div class="card-h"><div><h3>Fila de prioridade</h3><p id="rkSub">Índice 0–100 = 35% dias sem manutenção (teto 90 d) + 25% tipos reincidentes + 15% retrabalho em até 30 dias + 25% custo de peças</p></div><div class="toolbar"><button class="btn" data-export="fila" type="button">Exportar CSV</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Placa</th><th>Índice</th><th>Classificação</th><th class="n">Dias sem</th><th class="n">Tipos reincidentes</th><th class="n">Retrabalhos ≤30 d</th><th class="n">Atendimentos</th><th class="n cost-only">Peças (R$)</th></tr></thead><tbody id="rkRows"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <!-- FROTA (continuação): serviços -->
+  <section class="page" data-page="frota" data-part="Serviços">
+    <div class="grid c2">
+      <div class="card"><div class="card-h"><div><h3>Horas gastas por tipo de manutenção</h3><p id="taHoursSub">Top 15 · soma do tempo apontado por tarefa</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="taHours"></canvas></div></div>
+      <div class="card"><div class="card-h"><div><h3>Tempo médio por execução</h3><p>Tarefas mais demoradas · mín. 10 execuções · 15 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="taAvg"></canvas></div></div>
     </div>
   </section>
 
@@ -1213,9 +1226,6 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
   <!-- TIPOS DE MANUTENÇÃO -->
   <section class="page" data-page="tarefas">
     <div class="grid c2">
-      <div class="card"><div class="card-h"><div><h3>Horas gastas por tipo de manutenção</h3><p id="taHoursSub">Top 15 · soma do tempo apontado por tarefa</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="taHours"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>Tempo médio por execução</h3><p>Tarefas mais demoradas · mín. 10 execuções · 15 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="taAvg"></canvas></div></div>
-      <div class="card full"><div class="card-h"><div><h3>Execuções por tipo e mês</h3><p>Sazonalidade de todos os tipos · 12 por página</p></div><span class="tag">Clique para detalhar</span></div><div class="hm-wrap" id="taHeat"></div></div>
       <div class="card full"><div class="card-h"><div><h3>Resumo por tipo de manutenção</h3><p>Volume, esforço e reincidência por tarefa</p></div>
         <div class="toolbar"><input class="inp" id="taQ" placeholder="Buscar tarefa…"><button class="btn" data-export="tarefas" type="button">Exportar CSV</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>Tipo de manutenção</th><th class="n">Execuções</th><th class="n">Placas</th><th class="n">Horas</th><th class="n">Média (min)</th><th class="n">Placas reincidentes</th><th>Taxa de reincidência</th></tr></thead><tbody id="taRows"></tbody></table></div><div class="tcount" id="taCount"></div></div>
@@ -1225,7 +1235,7 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
   <!-- EQUIPE -->
   <section class="page" data-page="lista">
     <div class="grid"><div class="card full ls-card">
-      <div class="card-h"><div><h3>Ordens de serviço</h3><p id="lsSub"></p></div><div class="toolbar"><input class="inp" id="lsQ" placeholder="Buscar OS, placa ou modelo…" autocomplete="off"><select class="inp" id="lsSt" aria-label="Situação"><option value="">Todos os status</option><option value="Aberta">Em aberto</option><option value="Em andamento">Em andamento</option><option value="Concluída">Concluído</option><option value="Cancelada">Cancelado</option></select><select class="inp" id="lsTp" aria-label="Tipo"><option value="">Todos os tipos</option></select><label class="ls-per" title="Filtrar pela data de abertura">Período <input class="inp" type="date" id="lsDe" aria-label="De"> <span>até</span> <input class="inp" type="date" id="lsAte" aria-label="Até"></label><button class="btn" id="lsLimpa" type="button" hidden>Limpar período</button><button class="btn" data-export="lista" type="button">Exportar CSV</button></div></div>
+      <div class="card-h"><div><h3>Ordens de serviço</h3><p id="lsSub"></p></div><div class="toolbar"><input class="inp" id="lsQ" placeholder="Buscar OS, placa ou modelo…" autocomplete="off"><div class="ms" id="lsStMs" data-k="st"><button type="button" class="inp ms-b" aria-haspopup="listbox" aria-expanded="false" aria-label="Status"><span class="ms-t">Todos os status</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ps-pn ms-pn" role="listbox" aria-multiselectable="true" hidden></div></div><div class="ms" id="lsTpMs" data-k="tp"><button type="button" class="inp ms-b" aria-haspopup="listbox" aria-expanded="false" aria-label="Tipo"><span class="ms-t">Todos os tipos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="ps-pn ms-pn" role="listbox" aria-multiselectable="true" hidden></div></div><label class="ls-per" title="Filtrar pela data de abertura">Período <input class="inp" type="date" id="lsDe" aria-label="De"> <span>até</span> <input class="inp" type="date" id="lsAte" aria-label="Até"></label><button class="btn" id="lsLimpa" type="button" hidden>Limpar período</button><button class="btn" data-export="lista" type="button">Exportar CSV</button></div></div>
       <div class="table-wrap"><table class="ls-t"><thead><tr><th data-ls="n">Nº OS</th><th data-ls="t">Tipo</th><th data-ls="s">Status</th><th data-ls="d">Data abertura</th><th data-ls="e">Data encerramento</th><th class="n" data-ls="h">Horas apontadas</th><th class="n" data-ls="p">Horas pausadas</th><th data-ls="pl">Placa</th><th data-ls="m">Modelo do veículo</th><th class="ls-xh" aria-label="Detalhes"></th></tr></thead><tbody id="lsBody"></tbody></table></div>
       <div class="ls-pg" id="lsPg"></div>
     </div></div>
@@ -1240,39 +1250,12 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
     </div>
   </section>
 
-  <!-- CONFIABILIDADE -->
   <!-- FROTA (continuação): marcas e modelos -->
   <section class="page" data-page="frota" data-part="Marcas e modelos">
     <div class="grid c4" id="mmStats"></div>
     <div class="grid c2">
       <div class="card"><div class="card-h"><div><h3>Por marca</h3><p id="mmBrandSub"></p></div><div class="card-side"><div class="mseg" id="mmMetricB" role="group" aria-label="Indicador por marca"></div><span class="tag">Clique para detalhar</span></div></div><div class="cw h420"><canvas id="mmBrand"></canvas></div></div>
       <div class="card"><div class="card-h"><div><h3>Por modelo</h3><p id="mmModelSub"></p></div><div class="card-side"><div class="mseg" id="mmMetricM" role="group" aria-label="Indicador por modelo"></div><span class="tag">Clique para detalhar</span></div></div><div class="cw h420"><canvas id="mmModel"></canvas></div></div>
-      <div class="card full"><div class="card-h"><div><h3>Serviços mais frequentes por marca</h3><p>Ordens de serviço com cada serviço · 10 serviços mais comuns no período</p></div><span class="tag">Clique para detalhar</span></div><div id="mmHeat" class="hm-wrap"></div></div>
-      <div class="card full"><div class="card-h"><div><h3>Resumo por marca e modelo</h3><p>Indicadores de cada modelo no período · N/D = menos de 2 paradas</p></div>
-        <div class="toolbar"><input class="inp" id="mmQ" placeholder="Buscar marca ou modelo…"><button class="btn" data-export="marcas" type="button">Exportar CSV</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Marca</th><th>Modelo</th><th class="n">Veículos</th><th class="n">OS</th><th class="n">OS por veículo</th><th class="n">Horas-homem</th><th class="n">MTBF (dias)</th><th class="n">MTTR (h)</th><th>Disponibilidade</th></tr></thead><tbody id="mmRows"></tbody></table></div><div class="tcount" id="mmCount"></div></div>
-    </div>
-  </section>
-
-  <section class="page" data-page="confiab">
-    <div class="grid c4" id="cfStats"></div>
-    <div class="grid c2">
-      <div class="card"><div class="card-h"><div><h3>MTTR por mês</h3><p>Tempo médio de reparo por OS (horas)</p></div></div><div class="cw h260"><canvas id="cfMttr"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>OS por dia da semana</h3><p>Distribuição da demanda na semana</p></div></div><div class="cw h260"><canvas id="cfWeek"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>Confiabilidade por veículo</h3><p id="cfVehSub">Menos dias rodando entre paradas</p></div><div class="card-side"><div class="mseg" id="cfMetric" role="group" aria-label="Indicador"><button type="button" data-m="mtbf" class="on">MTBF</button><button type="button" data-m="mttr">MTTR</button><button type="button" data-m="av">Disponib.</button></div><span class="tag">Clique para detalhar</span></div></div><div class="cw h420"><canvas id="cfMtbf"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>Duração das OS</h3><p>Quantas OS caem em cada faixa de tempo de reparo</p></div></div><div class="cw h420"><canvas id="cfDur"></canvas></div></div>
-      <div class="card full"><div class="card-h"><div><h3>Confiabilidade por veículo</h3><p>MTBF, MTTR e disponibilidade de cada placa no período · N/D = menos de 2 paradas no período</p></div>
-        <div class="toolbar"><input class="inp" id="cfQ" placeholder="Buscar placa…"><button class="btn" data-export="confiab" type="button">Exportar CSV</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>Placa</th><th class="n">OS</th><th class="n">Paradas</th><th class="n">MTBF (dias)</th><th class="n">MTTR (h)</th><th class="n">Dias parado por parada</th><th class="n">Horas de reparo</th><th>Disponibilidade</th></tr></thead><tbody id="cfRows"></tbody></table></div><div class="tcount" id="cfCount"></div></div>
-    </div>
-  </section>
-
-  <!-- PRIORIDADES -->
-  <section class="page" data-page="risco">
-    <div class="grid">
-      <div class="card"><div class="card-h"><div><h3>Matriz de risco da frota</h3><p>Dias sem manutenção × atendimentos. O tamanho do ponto indica os tipos reincidentes. Linhas: 30 dias e mediana de atendimentos.</p></div><span class="tag">Clique para detalhar</span></div><div class="cw h420"><canvas id="rkScatter"></canvas></div></div>
-      <div class="card"><div class="card-h"><div><h3>Fila de prioridade</h3><p id="rkSub">Índice 0–100 = 35% dias sem manutenção (teto 90 d) + 25% tipos reincidentes + 15% retrabalho em até 30 dias + 25% custo de peças</p></div><div class="toolbar"><button class="btn" data-export="risco" type="button">Exportar CSV</button></div></div>
-        <div class="table-wrap"><table><thead><tr><th>#</th><th>Placa</th><th>Índice</th><th>Classificação</th><th class="n">Dias sem</th><th class="n">Tipos reincidentes</th><th class="n">Retrabalhos ≤30 d</th><th class="n">Atendimentos</th><th class="n cost-only">Peças (R$)</th></tr></thead><tbody id="rkRows"></tbody></table></div></div>
     </div>
   </section>
 
@@ -1590,12 +1573,10 @@ const PAGES=[
  {id:'overview',t:'Visão geral',s:'Resumo executivo: desempenho, custo e reincidência da frota',sc:'Resumo executivo: desempenho e reincidência da frota',ic:'grid'},
  {id:'lista',t:'Listagem',s:'Todas as ordens de serviço em tabela: horas apontadas, pausas e serviços de cada OS',ic:'list'},
  {id:'custos',t:'Custos',s:'Custo de peças e combustível por veículo, OS, tipo, proprietário e marca',ic:'coin'},
- {id:'frota',t:'Frota',s:'Atendimentos, esforço, tempo sem manutenção, marcas e modelos por veículo',ic:'truck'},
- {id:'tarefas',t:'Serviços',s:'Volume, horas e sazonalidade por tipo de serviço',ic:'wrench'},
+ {id:'frota',t:'Frota',s:'Atendimentos, tempo sem manutenção, fila de prioridade, serviços e marcas por veículo',ic:'truck'},
+ {id:'tarefas',t:'Serviços',s:'Volume, esforço e reincidência por tipo de serviço',ic:'wrench'},
  {id:'reinc',t:'Reincidência e retrabalho',c:'Reincidência',s:'O mesmo serviço repetido na mesma placa e as repetições em intervalo curto',ic:'repeat'},
  {id:'equipe',t:'Equipe técnica',c:'Equipe',s:'Carga de trabalho e tempo de execução por técnico',ic:'users'},
- {id:'confiab',t:'Confiabilidade',s:'MTBF, MTTR, disponibilidade física e duração das OS',ic:'pulse'},
- {id:'risco',t:'Prioridades',s:'Fila de atenção por veículo: tempo sem manutenção, reincidência, retrabalho e custo',sc:'Fila de atenção por veículo: tempo sem manutenção, reincidência e retrabalho',ic:'alert'},
  {id:'prev',t:'Preventivas',s:'Cronograma de revisões por km: quanto falta, registro das revisões e histórico',ic:'clip'},
  {id:'ferr',t:'Cadastro de ferramentas',c:'Cadastro',s:'Cadastro e situação das ferramentas da oficina',ic:'toolbox',g:'fer'},
  {id:'cau',t:'Cautela',s:'Termo de cautela para impressão e assinatura',ic:'signdoc',g:'fer'},
@@ -2088,19 +2069,6 @@ function donut(V){const t=T(),counts=CLS.map(c=>V.filter(v=>v.classe===c).length
 R_.frota=f=>{const V=f.V;
   paged('frRank',V.slice().sort((a,b)=>b.atendimentos-a.atendimentos),15,top=>hbar('frRank',top.map(v=>v.placa),top.map(v=>v.atendimentos),{kind:'plate',label:'Atendimentos'}),'veículos');
   paged('frHours',V.slice().sort((a,b)=>b.horas-a.horas),15,th=>hbar('frHours',th.map(v=>v.placa),th.map(v=>+v.horas.toFixed(1)),{kind:'plate',label:'Horas-homem',vlFmt:v=>fmtH(v),tip:{label:c=>` ${fmtH(c.raw)} de horas-homem`}}),'veículos');
-  const b=buckets(V.map(v=>v.atendimentos),[['1',1,1],['2–3',2,3],['4–6',4,6],['7–10',7,10],['11–20',11,20],['21–30',21,30],['31+',31,1e9]]);
-  bar('frHist',b.map(x=>x.lab),b.map(x=>x.n),{label:'Veículos',tip:{title:c=>`${c[0].label} atendimentos`,label:c=>` ${num(c.raw)} veículos`}});
-  // curva de concentração
-  const s=V.map(v=>v.atendimentos).sort((a,b)=>b-a),tot=sumBy(s,x=>x);let acc=0;const pts=[{x:0,y:0}];s.forEach((v,i)=>{acc+=v;pts.push({x:(i+1)/s.length*100,y:tot?acc/tot*100:0})});
-  const k20=pts.find(p=>p.x>=20)||pts[pts.length-1],k50=pts.find(p=>p.y>=50)||pts[pts.length-1];
-  $('#frConcSub').textContent=`20% dos veículos concentram ${pctf(k20.y,0)} dos atendimentos · ${pctf(k50.x,0)} da frota responde por metade da demanda`;
-  const t=T();
-  mk('frConc',{type:'line',data:{datasets:[{label:'Frota real',data:pts,borderColor:t.s1,backgroundColor:hexA(t.s1,.12),fill:true,borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:0},{label:'Distribuição igual',data:[{x:0,y:0},{x:100,y:100}],borderColor:t.muted,borderDash:[5,5],borderWidth:1.5,pointRadius:0,fill:false}]},
-    options:{...baseOpts({legend:true,vl:false}),onClick:null,interaction:{mode:'nearest',intersect:false,axis:'x'},
-      scales:{x:{type:'linear',min:0,max:100,grid:{color:t.grid,drawTicks:false},border:{color:t.axis},ticks:{color:t.muted,callback:v=>v+'%',padding:6,stepSize:20},title:{display:true,text:'% dos veículos (do mais atendido ao menos)',color:t.muted,font:{size:11}}},
-              y:{min:0,max:100,grid:{color:t.grid,drawTicks:false},border:{display:false},ticks:{color:t.muted,callback:v=>v+'%',padding:8,stepSize:25},title:{display:true,text:'% dos atendimentos',color:t.muted,font:{size:11}}}},
-      plugins:{...baseOpts({legend:true,vl:false}).plugins,tooltip:{...baseOpts().plugins.tooltip,filter:i=>i.datasetIndex===0,callbacks:{title:()=>'',label:c=>` ${pctf(c.raw.x,0)} dos veículos → ${pctf(c.raw.y,0)} dos atendimentos`}}}}});
-  renderFrotaTable();
 };
 /* ---------- Ordenação por clique no título da coluna ---------- */
 const SORTS={},SORT_RENDER={};
@@ -2121,22 +2089,10 @@ function onSortClick(th){const tb=th.closest('table').querySelector('tbody');if(
   SORT_RENDER[id]()}
 document.addEventListener('click',e=>{const th=e.target.closest('th.sortable');if(th)onSortClick(th)});
 document.addEventListener('keydown',e=>{const th=e.target.closest&&e.target.closest('th.sortable');if(th&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onSortClick(th)}});
-document.addEventListener('change',e=>{if(e.target.id==='frSort')delete SORTS.frRows;if(e.target.id==='reSort')delete SORTS.reRows},true);
-
-SORT_RENDER.frRows=()=>renderFrotaTable();
-function renderFrotaTable(){const f=filtered(),q=$('#frQ').value.trim().toUpperCase(),s=$('#frSort').value;
-  const key={atendimentos:v=>v.atendimentos,custo:v=>v.custo,horas:v=>v.horas,tipos:v=>v.tiposReincidentes,dias:v=>v.diasSem}[s];
-  const rows=sortRows('frRows',f.V.filter(v=>v.placa.includes(q)||normTxt(v.marca+' '+v.modelo+' '+v.tipo).includes(normTxt(q))).sort((a,b)=>key(b)-key(a)),
-    [v=>v.placa,v=>v.marca+' '+v.modelo,v=>v.tipo,v=>v.atendimentos,v=>v.diasComOS,v=>v.horas,v=>v.custo,v=>v.ultima,v=>v.diasSem,v=>clsRank(v.classe),v=>v.tiposReincidentes]);
-  $('#frRows').innerHTML=rows.length?rows.map(v=>`<tr><td><span class="plate" data-p="${v.placa}">${v.placa}</span></td><td class="mm-cell${v.marca===SEM_CAD?' nd':''}">${v.marca===SEM_CAD?SEM_CAD:`<b>${esc(v.marca)}</b> ${esc(v.modelo)}`}</td><td class="mm-cell">${esc(v.tipo)}</td><td class="n">${num(v.atendimentos)}</td><td class="n">${num(v.diasComOS)}</td><td class="n">${fmtH(v.horas)}</td><td class="n cost-only">${v.custo?brl(v.custo):'<span class="nd">—</span>'}</td><td>${fmtDate(v.ultima)}</td><td class="n">${num(v.diasSem)}</td><td>${badge(v.classe)}</td><td class="n">${num(v.tiposReincidentes)}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">Nenhum veículo encontrado.</td></tr>';
-  $('#frCount').textContent=`${num(rows.length)} veículos`;EXPORT.frota=()=>['veiculos',...semColCusto(['Placa','Marca','Modelo','Tipo','Proprietário','Atendimentos','Dias com OS','Horas-homem','Peças (R$)','Última manutenção','Dias sem manutenção','Classificação','Tipos reincidentes'],rows.map(v=>[v.placa,v.marca,v.modelo,v.tipo,v.prop,v.atendimentos,v.diasComOS,dec(v.horas),dec(v.custo,2),fmtDate(v.ultima),v.diasSem,v.classe,v.tiposReincidentes]),8)]}
+document.addEventListener('change',e=>{if(e.target.id==='reSort')delete SORTS.reRows},true);
 
 R_.aging=f=>{const V=f.V;
   paged('agTop',V.slice().sort((a,b)=>b.diasSem-a.diasSem),15,st=>hbar('agTop',st.map(v=>v.placa),st.map(v=>v.diasSem),{kind:'plate',label:'Dias sem manutenção',colors:st.map(v=>ST[v.classe]),vlFmt:v=>num(v)+' d',tip:{label:c=>` ${num(c.raw)} dias · ${st[c.dataIndex].classe}`}}),'veículos');
-  // atendimentos por tipo de veículo (cadastro)
-  const tp=new Map();f.O.forEach(o=>{const k=tipoOf(o.p);if(!tp.has(k))tp.set(k,{k,os:0,pl:new Set()});const x=tp.get(k);x.os++;x.pl.add(o.p)});
-  const TL=[...tp.values()].sort((a,b)=>b.os-a.os);
-  hbar('frTipo',TL.map(x=>x.k),TL.map(x=>x.os),{kind:'vtype',label:'OS',trunc:26,tip:{label:c=>[` ${num(TL[c.dataIndex].os)} OS`,` ${num(TL[c.dataIndex].pl.size)} veículos atendidos`]}});
   renderAgingTable();
 };
 SORT_RENDER.agRows=()=>renderAgingTable();
@@ -2196,16 +2152,13 @@ function taskStats(O,R){const m=new Map();
   for(const o of O)for(const[t,min]of Object.entries(o.t)){if(!svcMatch(t))continue;if(!m.has(t))m.set(t,{t,exec:0,min:0,timed:0,pl:new Set()});const x=m.get(t);x.exec++;x.min+=min;if(min>0)x.timed++;x.pl.add(o.p)}
   const rp=new Map();R.forEach(r=>rp.set(r.tarefa,(rp.get(r.tarefa)||0)+1));
   return[...m.values()].map(x=>({t:x.t,exec:x.exec,placas:x.pl.size,horas:x.min/60,media:x.timed?x.min/x.timed:0,timed:x.timed,reinc:rp.get(x.t)||0,taxa:x.pl.size?(rp.get(x.t)||0)/x.pl.size*100:0}))}
-R_.tarefas=f=>{const S=taskStats(f.O,f.R);
+R_.tarefas=f=>{renderTaskTable()};
+// v5.5: os gráficos de serviços moram na aba Frota
+R_.tarefasGraf=f=>{const S=taskStats(f.O,f.R);
   const h=S.slice().sort((a,b)=>b.horas-a.horas),th=sumBy(h,x=>x.horas),top=h.slice(0,15),share=th?sumBy(top.slice(0,5),x=>x.horas)/th*100:0;
   $('#taHoursSub').textContent=`15 por página · ${num(Math.round(th))} h no total · os 5 primeiros somam ${pctf(share,0)}`;
   paged('taHours',h,15,top=>hbar('taHours',top.map(x=>x.t),top.map(x=>+x.horas.toFixed(1)),{kind:'task',label:'Horas',trunc:30,vlFmt:v=>fmtH(v),tip:{label:c=>` ${fmtH(c.raw)} · ${num(top[c.dataIndex].exec)} execuções`}}),'tipos');
   paged('taAvg',S.filter(x=>x.timed>=10).sort((a,b)=>b.media-a.media),15,a=>hbar('taAvg',a.map(x=>x.t),a.map(x=>Math.round(x.media)),{kind:'task',label:'Minutos por execução',trunc:30,vlFmt:v=>num(v)+' min',tip:{label:c=>` ${num(c.raw)} min em média · ${num(a[c.dataIndex].timed)} execuções`}}),'tipos');
-  const allT=S.slice().sort((a,b)=>b.exec-a.exec).map(x=>x.t),ms=monthsOf(f.O);
-  const idx=new Map();f.O.forEach(o=>{const mm=o.d.slice(0,7);for(const t of Object.keys(o.t)){if(!svcMatch(t))continue;const k=t+'\u0001'+mm;idx.set(k,(idx.get(k)||0)+1)}});
-  const taMax=Math.max(0,...idx.values());
-  paged('taHeat',allT,12,rows=>heat('taHeat',rows,ms,(r,c)=>idx.get(r+'\u0001'+c)||0,{rowKind:'task',colLabel:monLabel,rowTrunc:34,unit:'Execuções',max:taMax,padRows:allT.length>12?12:0}),'tipos');
-  renderTaskTable();
 };
 SORT_RENDER.taRows=()=>renderTaskTable();
 function renderTaskTable(){const f=filtered(),q=$('#taQ').value.trim().toUpperCase();
@@ -2242,18 +2195,6 @@ function renderEqTable(){if(!EQ_ROWS.length)return;
   EXPORT.equipe=()=>['equipe',['Técnico','OS','Placas','Tarefas executadas','Horas','Min por OS','Dias trabalhados','Horas por dia'],rows.map(x=>[x.k,x.os,x.pl.size,x.tasks,dec(x.min/60),Math.round(x.min/x.os),x.days.size,dec(x.min/60/x.days.size)])];
 };
 
-R_.confiab=f=>{const rel=reliability(f.O);
-  const S=[['MTBF',rel.mtbf!=null?dec(rel.mtbf)+' dias':'N/D',`Dias rodando entre paradas · ${num(rel.stops)} paradas`],['MTTR',rel.mttr!=null?fmtH(rel.mttr):'N/D','Horas de reparo por OS (mão de obra)'],['Disponibilidade física',rel.av!=null?pctf(rel.av,2):'N/D',rel.mdt!=null?`MTBF ÷ (MTBF + ${dec(rel.mdt)} dias parado por parada)`:'MTBF ÷ (MTBF + dias parado)'],['Horas-homem',fmtH(rel.hh),`${pctf(rel.durPct,0)} das OS com tempo apontado`]];
-  $('#cfStats').innerHTML=S.map(s=>`<div class="card stat"><div class="k">${s[0]}</div><div class="big">${s[1]}</div><div class="sub">${s[2]}</div></div>`).join('');
-  const ms=monthsOf(f.O),mt=ms.map(m=>{const d=f.O.filter(o=>o.d.startsWith(m)&&o.m>0).map(o=>o.m);return d.length?+(avg(d)/60).toFixed(2):null});
-  lineChart('cfMttr',ms.map(monLabel),[{label:'MTTR (h)',data:mt}],{valTick:v=>fmtH(v),tip:{label:c=>` ${fmtH(c.raw)} por OS`}});
-  const wd=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],wc=Array(7).fill(0);f.O.forEach(o=>wc[new Date(o.d+'T12:00:00').getDay()]++);
-  const order=[1,2,3,4,5,6,0];bar('cfWeek',order.map(i=>wd[i]),order.map(i=>wc[i]),{label:'OS'});
-  CF_ROWS=vehRel(f.O);drawCfVeh();renderCfTable();
-  const db=buckets(f.O.filter(o=>o.m>0).map(o=>o.m),[['até 15 min',0,15],['16–30 min',16,30],['31–60 min',31,60],['1–2 h',61,120],['2–4 h',121,240],['4–8 h',241,480],['+8 h',481,1e9]]);
-  bar('cfDur',db.map(x=>x.lab),db.map(x=>x.n),{label:'OS'});
-};
-
 /* ===== Marcas e modelos ===== */
 // indicadores por grupo (marca ou modelo), com as mesmas regras dos KPIs
 function groupStats(O,keyFn){const byP=new Map();O.forEach(o=>{if(!byP.has(o.p))byP.set(o.p,[]);byP.get(o.p).push(o)});
@@ -2281,58 +2222,9 @@ R_.marcas=f=>{const O=f.O;
   const drawB=()=>{mmSeg($('#mmMetricB'),MM.b,m=>{MM.b=m;PG.mmBrand=0;drawB()});mmChart('mmBrand',MM.B,MM.b,'brand','mmBrandSub','marcas')};
   const drawM=()=>{mmSeg($('#mmMetricM'),MM.m,m=>{MM.m=m;PG.mmModel=0;drawM()});mmChart('mmModel',MM.M,MM.m,'model','mmModelSub','modelos')};
   drawB();drawM();
-  // marca × serviços mais frequentes
-  const tc=new Map();O.forEach(o=>Object.keys(o.t).forEach(t=>{if(svcMatch(t))tc.set(t,(tc.get(t)||0)+1)}));
-  const cols=[...tc].sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
-  const idx=new Map();O.forEach(o=>{const b=marcaOf(o.p);Object.keys(o.t).forEach(t=>{const k=b+'\u0001'+t;idx.set(k,(idx.get(k)||0)+1)})});
-  const brands=MM.B.slice().sort((a,b)=>b.os-a.os).map(x=>x.k);let hmMax=0;brands.forEach(b=>cols.forEach(c=>{const v=idx.get(b+'\u0001'+c)||0;if(v>hmMax)hmMax=v}));
-  paged('mmHeat',brands,12,rows=>heat('mmHeat',rows,cols,(r,c)=>idx.get(r+'\u0001'+c)||0,{rowKind:'brand',cellKind:'task',colKind:'task',colTrunc:16,unit:'OS',max:hmMax,padRows:brands.length>12?12:0}),'marcas');
-  renderMmTable()};
-SORT_RENDER.mmRows=()=>renderMmTable();
-function renderMmTable(){const q=normTxt($('#mmQ').value);
-  if(!SORTS.mmRows)SORTS.mmRows={c:3,d:-1};
-  const L=MM.M.map(x=>({...x,marca:x.k===SEM_CAD?SEM_CAD:marcaDoModelo(x.k)})).filter(x=>!q||normTxt(x.k).includes(q)||normTxt(x.marca).includes(q));
-  const rows=sortRows('mmRows',L,[x=>x.marca,x=>x.k,x=>x.veic,x=>x.os,x=>x.ospv,x=>x.hh,x=>x.mtbf,x=>x.mttr,x=>x.av]);
-  const nd='<td class="n nd">N/D</td>';
-  $('#mmRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-mm="brand" data-v="${esc(x.marca)}" style="letter-spacing:0">${esc(x.marca)}</span></td><td><span class="plate" data-mm="model" data-v="${esc(x.k)}" style="letter-spacing:0;font-weight:600">${esc(x.k)}</span></td><td class="n">${num(x.veic)}</td><td class="n">${num(x.os)}</td><td class="n">${dec(x.ospv,1)}</td><td class="n">${fmtH(x.hh)}</td>${x.mtbf!=null?`<td class="n">${dec(x.mtbf)}</td>`:nd}${x.mttr!=null?`<td class="n">${fmtH(x.mttr)}</td>`:nd}${x.av!=null?`<td><div class="meter"><span><i style="width:${Math.min(100,x.av)}%"></i></span><b>${pctf(x.av)}</b></div></td>`:'<td class="nd">N/D</td>'}</tr>`).join(''):'<tr><td colspan="10" class="empty">Nenhum modelo encontrado.</td></tr>';
-  $('#mmCount').textContent=`${num(rows.length)} modelos · clique na marca ou no modelo para ver o resumo`;
-  EXPORT.marcas=()=>['marcas_modelos',['Marca','Modelo','Veículos','OS','OS por veículo','Horas-homem','MTBF (dias)','MTTR (h)','Disponibilidade (%)'],rows.map(x=>[x.marca,x.k,x.veic,x.os,dec(x.ospv,2),dec(x.hh),x.mtbf!=null?dec(x.mtbf):'N/D',x.mttr!=null?dec(x.mttr,2):'N/D',x.av!=null?dec(x.av):'N/D'])]}
-$('#mmQ').addEventListener('input',()=>renderMmTable());
-$('#mmRows').addEventListener('click',e=>{const s=e.target.closest('[data-mm]');if(s)openSummary(s.dataset.mm,s.dataset.v)});
-
-/* Confiabilidade por veículo (mesmas regras dos KPIs, aplicadas placa a placa) */
-let CF_ROWS=[],CF_METRIC='mtbf';
-function vehRel(O){const by=new Map();O.forEach(o=>{if(!by.has(o.p))by.set(o.p,[]);by.get(o.p).push(o)});
-  return[...by].map(([p,L])=>{const r=stopsOf(L),du=L.map(o=>o.m).filter(m=>m>0);
-    const mtbf=avg(r.up),mdt=avg(r.down),mttr=du.length?avg(du)/60:null;
-    return{p,os:L.length,stops:r.S.length,mtbf,mttr,mdt,rep:sumBy(du,x=>x)/60,av:mtbf!=null&&mdt!=null?mtbf/(mtbf+mdt)*100:null}})}
-function drawCfVeh(){const min=(PERIOD==='all'||PERIOD==='last180')?4:2;
-  const M={mtbf:{lab:'MTBF (dias)',sub:`Menos dias rodando entre paradas · mín. ${min} paradas`,get:x=>x.mtbf,ok:x=>x.mtbf!=null&&x.stops>=min,dir:1,fmt:v=>dec(v)+' d',val:v=>+v.toFixed(1),tip:x=>` ${dec(x.mtbf)} dias rodando entre paradas · ${x.stops} paradas`},
-    mttr:{lab:'MTTR (h)',sub:'Mais horas de reparo por OS',get:x=>x.mttr,ok:x=>x.mttr!=null,dir:-1,fmt:v=>fmtH(v),val:v=>+v.toFixed(2),tip:x=>` ${fmtH(x.mttr)} por OS · ${x.os} OS · ${fmtH(x.rep)} de reparo`},
-    av:{lab:'Disponibilidade (%)',sub:`Menor disponibilidade · mín. ${min} paradas`,get:x=>x.av,ok:x=>x.av!=null&&x.stops>=min,dir:1,fmt:v=>dec(v)+'%',val:v=>+v.toFixed(1),tip:x=>` ${pctf(x.av)} · MTBF ${dec(x.mtbf)} d · ${dec(x.mdt)} dias parado por parada`}}[CF_METRIC];
-  $('#cfVehSub').textContent=M.sub+' · 15 por página';
-  document.querySelectorAll('#cfMetric button').forEach(b=>{const on=b.dataset.m===CF_METRIC;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  const all=CF_ROWS.filter(M.ok).sort((a,b)=>(M.get(a)-M.get(b))*M.dir||b.os-a.os);
-  paged('cfMtbf',all,15,rows=>hbar('cfMtbf',rows.map(x=>x.p),rows.map(x=>M.val(M.get(x))),{kind:'plate',label:M.lab,vlFmt:M.fmt,valTick:CF_METRIC==='av'?v=>v+'%':undefined,tip:{label:c=>M.tip(rows[c.dataIndex])}}),'veículos')}
-$('#cfMetric').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b||b.dataset.m===CF_METRIC)return;CF_METRIC=b.dataset.m;PG.cfMtbf=0;drawCfVeh()});
-SORT_RENDER.cfRows=()=>renderCfTable();
-function renderCfTable(){const q=$('#cfQ').value.trim().toUpperCase(),nd='<td class="n nd">N/D</td>';
-  if(!SORTS.cfRows)SORTS.cfRows={c:7,d:1};
-  const rows=sortRows('cfRows',CF_ROWS.filter(x=>x.p.includes(q)),[x=>x.p,x=>x.os,x=>x.stops,x=>x.mtbf,x=>x.mttr,x=>x.mdt,x=>x.rep,x=>x.av]);
-  $('#cfRows').innerHTML=rows.length?rows.map(x=>`<tr><td><span class="plate" data-p="${x.p}">${x.p}</span></td><td class="n">${num(x.os)}</td><td class="n">${num(x.stops)}</td>${x.mtbf!=null?`<td class="n">${dec(x.mtbf)}</td>`:nd}${x.mttr!=null?`<td class="n">${fmtH(x.mttr)}</td>`:nd}<td class="n">${dec(x.mdt)}</td><td class="n">${dec(x.rep)}</td>${x.av!=null?`<td><div class="meter"><span><i style="width:${Math.min(100,x.av)}%"></i></span><b>${pctf(x.av)}</b></div></td>`:'<td class="nd">N/D</td>'}</tr>`).join(''):'<tr><td colspan="8" class="empty">Nenhum veículo encontrado.</td></tr>';
-  const nAv=CF_ROWS.filter(x=>x.av!=null).length;
-  $('#cfCount').textContent=`${num(rows.length)} veículos · ${num(nAv)} com disponibilidade calculada (2+ paradas no período)`;
-  EXPORT.confiab=()=>['confiabilidade_por_veiculo',['Placa','OS','Paradas','MTBF (dias)','MTTR (h)','Dias parado por parada','Horas de reparo','Disponibilidade (%)'],rows.map(x=>[x.p,x.os,x.stops,x.mtbf!=null?dec(x.mtbf):'N/D',x.mttr!=null?dec(x.mttr,2):'N/D',dec(x.mdt),dec(x.rep),x.av!=null?dec(x.av):'N/D'])]}
-$('#cfQ').addEventListener('input',()=>renderCfTable());
-
-R_.risco=f=>{const t=T(),V=f.V.filter(v=>v.atendimentos>0||PERIOD==='all');
+  };
+R_.fila=f=>{const V=f.V.filter(v=>v.atendimentos>0||PERIOD==='all');
   const maxT=Math.max(1,...V.map(v=>v.tiposReincidentes)),maxW=Math.max(1,...V.map(v=>v.retrab));
-  const medA=median(V.map(v=>v.atendimentos))||0;
-  mk('rkScatter',{type:'bubble',data:{datasets:CLS.map(c=>({label:c,data:V.filter(v=>v.classe===c).map(v=>({x:v.diasSem,y:v.atendimentos,r:3+Math.min(11,v.tiposReincidentes*.7),p:v.placa,t:v.tiposReincidentes})),backgroundColor:hexA(ST[c],.55),borderColor:ST[c],borderWidth:1.5,hoverBorderWidth:2}))},
-    options:{...baseOpts({legend:true,vl:false,lines:[{x:30,label:'30 dias'},{y:medA,label:`mediana ${num(medA)} OS`}]}),interaction:{mode:'nearest',intersect:true},
-      scales:{x:{type:'linear',min:0,grid:{color:t.grid,drawTicks:false},border:{color:t.axis},ticks:{color:t.muted,padding:6},title:{display:true,text:'Dias sem manutenção',color:t.muted,font:{size:11}}},y:{min:0,grid:{color:t.grid,drawTicks:false},border:{display:false},ticks:{color:t.muted,padding:8},title:{display:true,text:'Atendimentos',color:t.muted,font:{size:11}}}},
-      plugins:{...baseOpts({legend:true,vl:false,lines:[{x:30,label:'30 dias'},{y:medA,label:`mediana ${num(medA)} OS`}]}).plugins,tooltip:{...baseOpts().plugins.tooltip,callbacks:{title:c=>c[0].raw.p,label:c=>[` ${num(c.raw.x)} dias sem manutenção`,` ${num(c.raw.y)} atendimentos`,` ${num(c.raw.t)} tipos reincidentes`]}}},
-      onClick:(e,els,c)=>{if(els.length)openSummary('plate',c.data.datasets[els[0].datasetIndex].data[els[0].index].p)},onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default'}}});
   // índice: 35% dias sem manutenção (teto 90) + 25% tipos reincidentes + 15% retrabalho + 25% custo de peças (relativo ao maior)
   // sem acesso aos custos (v4.1): o custo sai do índice e os outros três pesos são redistribuídos (≈47% + 33% + 20%)
   const maxC=Math.max(1,...V.map(v=>v.custo)),cc=verCusto();
@@ -2343,11 +2235,11 @@ let RK_ROWS=[];SORT_RENDER.rkRows=()=>renderRiskTable();
 function renderRiskTable(){const t=T();
   const rows=sortRows('rkRows',RK_ROWS,[v=>v.pos,v=>v.placa,v=>v.score,v=>clsRank(v.classe),v=>v.diasSem,v=>v.tiposReincidentes,v=>v.retrab,v=>v.atendimentos,v=>v.custo]);
   $('#rkRows').innerHTML=rows.length?rows.map((v,i)=>`<tr><td class="n">${v.pos}</td><td><span class="plate" data-p="${v.placa}">${v.placa}</span></td><td><div class="meter"><span><i style="width:${v.score}%;background:${v.score>=60?ST.Urgente:v.score>=40?ST.Alerta:t.s1}"></i></span><b>${v.score}</b></div></td><td>${badge(v.classe)}</td><td class="n">${num(v.diasSem)}</td><td class="n">${num(v.tiposReincidentes)}</td><td class="n">${num(v.retrab)}</td><td class="n">${num(v.atendimentos)}</td><td class="n cost-only">${v.custo?brl(v.custo):'—'}</td></tr>`).join(''):'<tr><td colspan="10" class="empty">Sem veículos.</td></tr>';
-  EXPORT.risco=()=>['prioridades',...semColCusto(['Posição','Placa','Índice','Classificação','Dias sem','Tipos reincidentes','Retrabalhos ≤30d','Atendimentos','Peças (R$)'],rows.map(v=>[v.pos,v.placa,v.score,v.classe,v.diasSem,v.tiposReincidentes,v.retrab,v.atendimentos,dec(v.custo,2)]),8)];
+  EXPORT.fila=()=>['fila_prioridade',...semColCusto(['Posição','Placa','Índice','Classificação','Dias sem','Tipos reincidentes','Retrabalhos ≤30d','Atendimentos','Peças (R$)'],rows.map(v=>[v.pos,v.placa,v.score,v.classe,v.diasSem,v.tiposReincidentes,v.retrab,v.atendimentos,dec(v.custo,2)]),8)];
 };
 
 /* ---------- Abas unidas na v4.0: Frota = Atendimentos + Tempo sem manutenção + Marcas e modelos; Reincidência = + Retrabalho ---------- */
-{const _fr=R_.frota,_re=R_.reinc;R_.frota=f=>{_fr(f);R_.aging(f);R_.marcas(f)};R_.reinc=f=>{_re(f);R_.retrab(f)}}
+{const _fr=R_.frota,_re=R_.reinc;R_.frota=f=>{_fr(f);R_.aging(f);R_.fila(f);R_.tarefasGraf(f);R_.marcas(f)};R_.reinc=f=>{_re(f);R_.retrab(f)}}
 
 /* ---------- CUSTOS (base de estoque) ---------- */
 let CS_VEH=[],CS_OS=[];
@@ -2513,24 +2405,33 @@ const VERSIONS=[
 const APP_VERSION=VERSIONS[0].v;
 function renderVersions(){const n=$('#verNow');if(n)n.textContent='v'+APP_VERSION;const r=$('#verRows');if(r)r.innerHTML=VERSIONS.map((x,i)=>`<tr><td><b>v${x.v}</b>${i===0?' <span class="tag" style="margin-left:6px">atual</span>':''}</td><td>${x.d}</td><td style="white-space:normal">${esc(x.c)}</td></tr>`).join('')}
 // v5.4: Listagem — uma linha por OS; a seta abre os serviços (técnico, horas, pausas, encerramento)
-const LS={q:'',st:'',tp:'',de:'',ate:'',pg:0,key:'n',asc:false,open:new Set()};let LS_C=null,LS_SRC=null;
+const LS={q:'',st:new Set(),tp:new Set(),de:'',ate:'',pg:0,key:'n',asc:false,open:new Set()};let LS_C=null,LS_SRC=null;
 function lsAgg(){if(LS_C&&LS_SRC===SERVS)return LS_C;const m=new Map();
   for(const a of SERVS){const n=a[0];if(!n)continue;if(!m.has(n))m.set(n,{n,st:a[1],tp:'',pl:a[17],mod:a[19]||a[18]||'',ie:a[13],d:'',e:'',hh:'',h:0,p:0,sv:[]});const o=m.get(n);if(!o.tp&&a[2])o.tp=a[2];
     if(a[4]&&(!o.d||a[4]<o.d))o.d=a[4];if(a[14]){o.e=a[14];o.eh=a[15]}
-    const h=Number(a[12])||0,p=Number(a[8])||0;o.h+=h;o.p+=p;if(a[3]||a[11])o.sv.push({s:a[3],t:a[11],h,p,ch:a[7],cd:a[6]});if(!o.mod&&(a[19]||a[18]))o.mod=a[19]||a[18]}
+    const h=Number(a[12])||0,p=Number(a[8])||0;o.h+=h;o.p+=p;if(a[3]||a[11])o.sv.push({s:a[3],t:a[11],h,p,ch:a[7],cd:a[6],ih:a[5],id:a[4]});if(!o.mod&&(a[19]||a[18]))o.mod=a[19]||a[18]}
   const pm=new Map();for(const o of m.values())if(o.mod&&o.pl)pm.set(o.pl,o.mod);for(const o of m.values())if(!o.mod)o.mod=pm.get(o.pl)||'';
   LS_SRC=SERVS;return LS_C=[...m.values()]}
 const LS_ST={'Aberta':'Em aberto','Em andamento':'Em andamento','Concluída':'Concluído','Cancelada':'Cancelado'};
-function lsTpOpts(){const s=$('#lsTp');if(!s||s.dataset.n==String(SERVS.length))return;const v=s.value;s.innerHTML='<option value="">Todos os tipos</option>'+[...new Set(lsAgg().map(o=>o.tp).filter(Boolean))].sort().map(t=>`<option>${esc(t)}</option>`).join('');s.value=v;s.dataset.n=SERVS.length}
+// filtros de múltipla seleção (Status e Tipo)
+const LS_OPT_ST=[['Aberta','Em aberto','A'],['Em andamento','Em andamento','E'],['Concluída','Concluído','C'],['Cancelada','Cancelado','X']];
+const LS_MS={st:{id:'#lsStMs',all:'Todos os status',pl:'status'},tp:{id:'#lsTpMs',all:'Todos os tipos',pl:'tipos'}};
+const lsOptsOf=k=>k==='st'?LS_OPT_ST:[...new Set(lsAgg().map(o=>o.tp).filter(Boolean))].sort().map(t=>[t,t,'tp-'+(t.startsWith('Lav')?'Lav':t)]);
+function lsMsSync(k){const el=$(LS_MS[k].id);if(!el)return;const set=LS[k],one=set.size===1?lsOptsOf(k).find(x=>x[0]===[...set][0]):null;
+  el.querySelector('.ms-t').textContent=!set.size?LS_MS[k].all:set.size===1?(one?one[1]:[...set][0]):`${set.size} ${LS_MS[k].pl}`;el.querySelector('.ms-b').classList.toggle('has',set.size>0)}
+function lsMsPanel(k){const el=$(LS_MS[k].id),pn=el.querySelector('.ms-pn'),set=LS[k],o=lsOptsOf(k);
+  pn.innerHTML=`<div class="ps-hd"><span>${set.size?`${set.size} selecionado${set.size>1?'s':''}`:'Selecione um ou mais'}</span>${set.size?'<button type="button" data-clr>Limpar</button>':''}</div>`
+   +(o.length?o.map(([v,l,c])=>`<div class="ps-it${set.has(v)?' on':''}" role="option" aria-selected="${set.has(v)}" data-v="${esc(v)}"><i>✓</i><em class="ls-b ${c}">${esc(l)}</em></div>`).join(''):'<div class="ps-em">Nenhum tipo na planilha.</div>')}
+function lsMsOpen(k,on){for(const x of Object.keys(LS_MS)){const el=$(LS_MS[x].id);if(!el)continue;const go_=on&&x===k;el.classList.toggle('open',go_);el.querySelector('.ms-pn').hidden=!go_;el.querySelector('.ms-b').setAttribute('aria-expanded',String(go_));if(go_)lsMsPanel(x)}}
 const lsSt=s=>({'Concluída':'C','Em andamento':'E','Aberta':'A','Cancelada':'X'}[s]||'');
 function lsInP(d){if(PERIOD==='all')return true;if(!d)return false;const ref=MODEL?MODEL.ref:iso(new Date()),today=iso(new Date());
   if(PERIOD==='today')return d===today;if(PERIOD.startsWith('last')){const x=new Date(ref);x.setDate(x.getDate()-+PERIOD.slice(4));return d>iso(x)}return d.slice(0,7)===PERIOD}
-function lsRows(){let L=lsAgg().filter(o=>lsInP(o.d)&&(!LS.de||o.d>=LS.de)&&(!LS.ate||(o.d&&o.d<=LS.ate))&&(!LS.tp||o.tp===LS.tp)&&(!PS.size||PS.has(o.pl))&&(!(F&&F.kind==='plate')||o.pl===F.value)&&(!LS.st||o.st===LS.st));
+function lsRows(){let L=lsAgg().filter(o=>lsInP(o.d)&&(!LS.de||o.d>=LS.de)&&(!LS.ate||(o.d&&o.d<=LS.ate))&&(!LS.tp.size||LS.tp.has(o.tp))&&(!PS.size||PS.has(o.pl))&&(!(F&&F.kind==='plate')||o.pl===F.value)&&(!LS.st.size||LS.st.has(o.st)));
   const q=normTxt(LS.q).trim();if(q)L=L.filter(o=>normTxt(o.n+' '+o.pl+' '+o.mod).includes(q));
   const k=LS.key,v={n:o=>+o.n||0,t:o=>o.tp,s:o=>LS_ST[o.st]||'',d:o=>o.d,e:o=>o.e||'',h:o=>o.h,p:o=>o.p,m:o=>o.mod,pl:o=>o.pl}[k];
   L.sort((a,b)=>{const x=v(a),y=v(b);return(x<y?-1:x>y?1:0)*(LS.asc?1:-1)||(+b.n-+a.n)});return L}
-function lsDetail(o){return`<div class="ls-sv hd"><span>Serviço</span><span>Técnico</span><span>Horas</span><span>Pausas</span><span>Encerramento</span></div>${o.sv.map(s=>`<div class="ls-sv"><b>${esc(s.s||'—')}</b><span>${esc(s.t||'—')}</span><span>${s.h?fmtH(s.h):'—'}</span><span>${s.p?fmtH(s.p):'—'}</span><span>${s.cd?`${esc(s.ch||'—')} / ${fmtDate(s.cd)}`:'Em andamento'}</span></div>`).join('')}`}
-R_.lista=()=>{lsTpOpts();$('#lsLimpa').hidden=!(LS.de||LS.ate);if(!SERVS.length){$('#lsSub').textContent='';$('#lsBody').innerHTML='<tr><td colspan="10" class="mut" style="padding:22px">A listagem usa a planilha tratada no formato padrão. Importe-a na aba “Dados e critérios”.</td></tr>';$('#lsPg').innerHTML='';return}
+function lsDetail(o){return`<div class="ls-sv hd"><span>Serviço</span><span>Técnico</span><span>Início</span><span>Horas</span><span>Pausas</span><span>Encerramento</span></div>${o.sv.map(s=>`<div class="ls-sv"><b>${esc(s.s||'—')}</b><span>${esc(s.t||'—')}</span><span>${s.id?`${esc(s.ih||'—')} / ${fmtDate(s.id)}`:'—'}</span><span>${s.h?fmtH(s.h):'—'}</span><span>${s.p?fmtH(s.p):'—'}</span><span>${s.cd?`${esc(s.ch||'—')} / ${fmtDate(s.cd)}`:'Em andamento'}</span></div>`).join('')}`}
+R_.lista=()=>{lsMsSync('st');lsMsSync('tp');$('#lsLimpa').hidden=!(LS.de||LS.ate);if(!SERVS.length){$('#lsSub').textContent='';$('#lsBody').innerHTML='<tr><td colspan="10" class="mut" style="padding:22px">A listagem usa a planilha tratada no formato padrão. Importe-a na aba “Dados e critérios”.</td></tr>';$('#lsPg').innerHTML='';return}
   const L=lsRows(),PGS=25,pages=Math.max(1,Math.ceil(L.length/PGS));if(LS.pg>=pages)LS.pg=pages-1;const sl=L.slice(LS.pg*PGS,LS.pg*PGS+PGS);
   $('#lsSub').textContent=`${num(L.length)} ${L.length===1?'ordem de serviço':'ordens de serviço'}`;
   $$('.ls-t th[data-ls]').forEach(t=>{t.classList.toggle('srt',t.dataset.ls===LS.key);t.classList.toggle('asc',t.dataset.ls===LS.key&&LS.asc)});
@@ -2542,7 +2443,13 @@ R_.lista=()=>{lsTpOpts();$('#lsLimpa').hidden=!(LS.de||LS.ate);if(!SERVS.length)
   EXPORT.lista=()=>['listagem_os',['Nº OS','Tipo','Status','Data abertura','Data encerramento','Horas apontadas','Horas pausadas','Modelo do veículo','Placa'],L.map(o=>[o.n,o.tp,LS_ST[o.st]||o.st,fmtDate(o.d),o.e?fmtDate(o.e):'',dec(o.h,2),dec(o.p,2),o.mod,o.pl])]}
 {const rr=()=>{LS.pg=0;R_.lista()};let tm=null;
  document.addEventListener('input',e=>{if(e.target.id==='lsQ'){LS.q=e.target.value;clearTimeout(tm);tm=setTimeout(rr,250)}});
- document.addEventListener('change',e=>{const t=e.target.id;if(t==='lsSt'){LS.st=e.target.value;rr()}else if(t==='lsTp'){LS.tp=e.target.value;rr()}else if(t==='lsDe'||t==='lsAte'){LS[t==='lsDe'?'de':'ate']=e.target.value;rr()}});
+ document.addEventListener('change',e=>{const t=e.target.id;if(t==='lsDe'||t==='lsAte'){LS[t==='lsDe'?'de':'ate']=e.target.value;rr()}});
+ document.addEventListener('click',e=>{const m=e.target.closest('.ms[data-k]');
+  if(!m){if(document.querySelector('.ms.open'))lsMsOpen(null,false);return}
+  const k=m.dataset.k;if(e.target.closest('.ms-b')){lsMsOpen(k,!m.classList.contains('open'));return}
+  if(e.target.closest('[data-clr]')){LS[k].clear();lsMsPanel(k);lsMsSync(k);rr();return}
+  const it=e.target.closest('.ps-it');if(it){const v=it.dataset.v;LS[k].has(v)?LS[k].delete(v):LS[k].add(v);lsMsPanel(k);lsMsSync(k);rr()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.ms.open'))lsMsOpen(null,false)});
  document.addEventListener('click',e=>{if(e.target.id==='lsLimpa'){LS.de=LS.ate='';$('#lsDe').value=$('#lsAte').value='';rr()}});
  document.addEventListener('click',e=>{const pg=e.target.closest('[data-lp]');if(pg){LS.pg=Math.max(0,LS.pg+ +pg.dataset.lp);R_.lista();return}
   const th=e.target.closest('.ls-t th[data-ls]');if(th){const k=th.dataset.ls;LS.asc=LS.key===k?!LS.asc:(k==='m'||k==='d'&&false);LS.key=k;rr();return}
@@ -2855,7 +2762,7 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p&
   const t=e.target.closest('.plate[data-t]');if(t){setFilter('task',t.dataset.t);return}
   const k=e.target.closest('.plate[data-k]');if(k){setFilter('tech',k.dataset.k);return}
   const x=e.target.closest('[data-export]');if(x&&EXPORT[x.dataset.export]){const[n,h,r]=EXPORT[x.dataset.export]();csvDownload(n,h,r)}});
-[['frQ','input',renderFrotaTable],['frSort','change',renderFrotaTable],['agQ','input',renderAgingTable],['agCls','change',renderAgingTable],['reQ','input',renderRecTable],['reSort','change',renderRecTable],['taQ','input',renderTaskTable]].forEach(([id,ev,fn])=>$('#'+id).addEventListener(ev,fn));
+[['agQ','input',renderAgingTable],['agCls','change',renderAgingTable],['reQ','input',renderRecTable],['reSort','change',renderRecTable],['taQ','input',renderTaskTable]].forEach(([id,ev,fn])=>$('#'+id).addEventListener(ev,fn));
 $('#refSel').onchange=e=>{REF_MODE=e.target.value;ls.set('pm-ref',REF_MODE);derive();renderAll()};
 $('#excelFile').onchange=e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=''};
 const drop=$('#drop');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
