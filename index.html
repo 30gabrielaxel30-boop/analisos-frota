@@ -1109,6 +1109,71 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
  .pa-foot{display:flex;justify-content:space-between;border-top:1px solid #d5d7dc;padding-top:8px;font-size:10px;color:#8a8d95}
 }
 
+/* ===== v6.0 · Redesign executivo ===== */
+:root{--r:8px;--r-sm:6px;--f-ui:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;--rw:52px;--rw-ab:216px}
+:root:not([data-theme="dark"]){--page:#eef1f5;--surface:#fff;--surface-2:#f6f8fa;--line:#dfe4ea;--grid:#edf0f3;--axis:#c9d0d9;--ink:#0f1b2a;--ink-2:#3d4b5e;--muted:#6f7c8d;--accent:#d9641a;--accent-soft:rgba(217,100,26,.10);--s1:#2a63ad;--s1-soft:#b6cae3;--s2:#1c9a8e;--s3:#d89a2b;--shadow:0 1px 2px rgba(15,27,42,.05),0 1px 1px rgba(15,27,42,.03);--side:#0d1520;--side-line:#1b2735;--side-hover:#142030;--side-active:#1b2b40}
+:root[data-theme="dark"]{--page:#0a0f16;--surface:#0f1620;--surface-2:#131c28;--line:#1d2836;--grid:#182230;--axis:#2b3a4d;--ink:#e7ecf3;--ink-2:#b4bfcd;--muted:#76859a;--accent:#f0892b;--accent-soft:rgba(240,137,43,.12);--s1:#4f8fdc;--s1-soft:#274a75;--s2:#2fb7a6;--s3:#e2a437;--shadow:0 1px 0 rgba(255,255,255,.02) inset;--side:#0c131c;--side-line:#1a2533;--side-hover:#121c29;--side-active:#182739}
+body{font:13px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;background:var(--page)}
+.hbar{background:var(--side);min-height:56px;border-bottom:1px solid var(--side-line)}
+.hbar .inp{border-radius:var(--r-sm);background:#111b27;border-color:#223142}
+/* título da página */
+.pg-head{padding:22px 0 4px}
+.tb-title h1,.pg-head h1{font-size:22px;font-weight:650;letter-spacing:-.015em}
+.tb-title p,.pg-head p{font-size:12.5px;color:var(--muted)}
+/* cartões com faixa de título */
+.card{border-radius:var(--r);padding:0 16px 14px;box-shadow:var(--shadow);overflow:hidden}
+.card-h{margin:0 -16px 12px;padding:11px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);align-items:center}
+.card-h h3{font-size:12.5px;font-weight:650;text-transform:none;letter-spacing:0;color:var(--ink)}
+.card-h p{font-size:11.5px;margin-top:1px;color:var(--muted)}
+.card>:first-child:not(.card-h):not(.cost-only){margin-top:14px}
+.card.cost-only>.cost-only,.card .cost-only>.card-h:first-child{margin-top:0}
+/* KPIs */
+.kpis{gap:12px}
+.kpi{border-radius:var(--r);box-shadow:var(--shadow);background:var(--surface);border:1px solid var(--line);padding:14px 16px 13px;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,var(--s1),transparent);opacity:.9}
+.kpi .l{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);gap:7px}
+.kpi .ic{display:grid;width:22px;height:22px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--s1);box-shadow:none;order:-1}
+.kpi .ic svg{width:13px;height:13px}.kpi .ic.crit{background:var(--surface-2);color:var(--crit)}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:9px}.kpi .v small{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .n{font-size:11.5px;margin-top:3px}
+/* controles */
+.btn,.inp,.menu-btn{border-radius:var(--r-sm);font-size:12.5px}.btn{padding:7px 12px;background:var(--surface);border-color:var(--line)}.btn:hover{border-color:var(--axis);background:var(--surface-2)}
+.btn.primary{background:var(--s1);border-color:var(--s1);color:#fff}.btn.primary:hover{filter:brightness(1.08);background:var(--s1)}
+.inp:focus{border-color:var(--s1);box-shadow:0 0 0 3px color-mix(in srgb,var(--s1) 22%,transparent)}
+.tag{border:1px solid var(--line);background:var(--surface);border-radius:4px;text-transform:none;letter-spacing:0;font-size:11px;font-weight:500;padding:2px 8px;color:var(--ink-2)}
+.pager{border-radius:var(--r-sm)}
+/* tabelas */
+table{border-collapse:separate;border-spacing:0}
+th{background:var(--surface-2);font-size:10.5px;font-weight:650;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid var(--line);padding-top:8px;padding-bottom:8px}
+tbody tr:hover td{background:color-mix(in srgb,var(--s1) 7%,transparent)}
+.table-wrap{border:1px solid var(--line);border-radius:var(--r-sm)}
+/* manutenção por tipo / alertas */
+.tp-sec{border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.tp-h h4{font-size:12px;font-weight:650;letter-spacing:0;text-transform:none;color:var(--ink)}
+.tp-t{border-radius:var(--r)!important;background:var(--surface-2)!important;border:1px solid var(--line)!important;box-shadow:none!important;transform:none!important}
+.tp-i{background:none!important;border:0!important;width:auto;height:auto}.tp-i svg{width:18px;height:18px}
+.tp-v{font-size:22px;font-weight:600}.tp-b{height:3px;background:var(--line)}.tp-b i{height:3px}
+.ov-sem{border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent)}.ov-sem::before,.ov-sem::after{display:none}.ov-sem-dot{animation:none;box-shadow:none}
+.ov-sem-t{font-size:11px;letter-spacing:.08em}.ov-sem-n{border-radius:4px;background:var(--accent-soft)}.ov-sem-c{border-radius:4px;background:var(--surface);border-color:var(--line)}.ov-sem-c i{border-radius:3px;background:var(--accent);background-image:none}
+/* gráficos */
+.cw{height:240px}.cw.h360{height:320px}.cw.h420{height:360px}.cw.h260{height:220px}.cw.h220{height:200px}
+.cpk-k{border-radius:var(--r);background:var(--surface-2)}.cpk-k b{color:var(--ink);font-weight:600}
+/* barra lateral */
+.rail{background:var(--side);border-right:1px solid var(--side-line);padding-top:10px}
+.rail-nav button,.rail-tog{height:38px;padding-left:16px;color:#8794a6}
+.rail-nav button.active{background:linear-gradient(90deg,rgba(79,143,220,.18),rgba(79,143,220,.04));color:#fff}
+.rail-nav button.active::before{width:3px;background:var(--s1)}
+.rail-nav button.active svg{color:#6fa8ee}
+.rail-nav button:hover,.rail-tog:hover{background:var(--side-hover);color:#e7ecf3}
+.rail-lb{font-size:12.5px;font-weight:500}
+.rail-grp+.rail-grp{border-top:1px solid var(--side-line);margin-top:8px;padding-top:8px}
+.rail-foot{border-top:1px solid var(--side-line)}
+body.menu-ab{--rw:var(--rw-ab)}
+.app{margin-left:calc(var(--rw) + 26px)}
+.kpi .l{font-size:10px;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex}.kpi .l>*:not(.ic){overflow:hidden;text-overflow:ellipsis}
+.kpi .ic{width:20px;height:20px}.kpi .ic svg{width:12px;height:12px}
+.cpk-bd{grid-template-columns:250px minmax(0,1fr)}
 </style>
 </head>
 <body>
@@ -3002,7 +3067,7 @@ $('#pdfBtn').onclick=()=>{preparePrint();setTimeout(()=>{window.print();setTimeo
 $('#verBadge').textContent='v'+APP_VERSION;$('#verBadge').title=`Versão ${APP_VERSION} · ver o histórico em Dados e critérios`;$('#verBadge').onclick=()=>go('dados');
 // v4.4: o botão ›/‹ expande e recolhe o trilho (o estado fica gravado). Ao abrir o painel, o estado gravado entra sem animação.
 $('#railTog').onclick=()=>menuAberto(!document.body.classList.contains('menu-ab'),true);
-document.body.classList.add('nav-sem-anim');menuAberto(ls.get('pm-menu')==='1');
+document.body.classList.add('nav-sem-anim');menuAberto(ls.get('pm-menu')!=='0');
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('nav-sem-anim')));
 // no tablet e no celular, o botão ☰ mostra e esconde o trilho
 $('#menuBtn').onclick=()=>document.body.classList.toggle('nav-open');
