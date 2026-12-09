@@ -909,6 +909,24 @@ body.p2-open .p2-drawer{transform:none}
 .p2-prev b{font-variant-numeric:tabular-nums}
 .p2-toast{position:fixed;right:20px;bottom:20px;z-index:120;max-width:420px;background:var(--side);color:#f2f2f2;border:1px solid var(--side-line);border-left:3px solid var(--accent);border-radius:var(--r);padding:11px 14px;font-size:12.5px;box-shadow:0 14px 36px rgba(0,0,0,.4);transform:translateY(20px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 .p2-toast.on{opacity:1;transform:none}.p2-toast b{color:var(--accent)}
+/* v5.8: notificações (sucesso/falha/carregando), barra de progresso no topo, esqueleto dos gráficos */
+#nfBox{position:fixed;right:20px;bottom:20px;z-index:130;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 32px));pointer-events:none}
+.nf{pointer-events:auto;position:relative;overflow:hidden;display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;background:var(--side);color:#f2f2f2;border:1px solid var(--side-line);border-left:3px solid var(--nf,var(--accent));border-radius:var(--r);padding:12px 12px 13px 13px;font-size:12.5px;line-height:1.45;box-shadow:0 14px 36px rgba(0,0,0,.4);animation:nfIn .22s ease-out}
+.nf.out{animation:nfOut .18s ease-in forwards}.nf b{display:block;font-size:13px;margin-bottom:1px}.nf span{color:#c9cbd1;word-break:break-word}
+.nf.ok{--nf:var(--good)}.nf.err{--nf:var(--crit)}.nf.info,.nf.load{--nf:var(--accent)}
+.nf-i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#0a0a0b;background:var(--nf)}
+.nf-x{all:unset;cursor:pointer;color:#8b8e96;font-size:17px;line-height:1;padding:0 2px}.nf-x:hover{color:#fff}
+.nf-t{position:absolute;left:0;bottom:0;height:2px;background:var(--nf);opacity:.7;transform-origin:left;animation:nfT var(--ms,5000ms) linear forwards}
+.nf-sp,.btn.busy::after{width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--accent);border-radius:50%;animation:nfSp .7s linear infinite}
+.nf-i.sp{background:none;place-items:center}.btn.busy{pointer-events:none;opacity:.75}.btn.busy::after{content:"";display:inline-block}
+@keyframes nfIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}@keyframes nfOut{to{opacity:0;transform:translateX(24px)}}
+@keyframes nfT{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes nfSp{to{transform:rotate(360deg)}}
+#topBar{position:fixed;left:0;top:0;height:3px;width:0;z-index:140;background:linear-gradient(90deg,var(--accent),#ffb36b);box-shadow:0 0 10px var(--accent);opacity:0;pointer-events:none}
+#topBar.on{opacity:1;transition:width .35s ease-out}#topBar.end{width:100%!important;opacity:0;transition:width .15s,opacity .35s .15s}
+.cw.sk{overflow:hidden;border-radius:10px;background:var(--surface-2,rgba(128,128,128,.08))}
+.cw.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);animation:ovScan 1.3s ease-in-out infinite}
+.gate-sp{display:block;margin:14px auto 0;width:26px;height:26px;border:3px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:nfSp .8s linear infinite}
+@media(prefers-reduced-motion:reduce){.nf,.nf.out,.nf-t,.cw.sk::after,.nf-sp,.gate-sp,.btn.busy::after{animation-duration:.01ms!important;animation-iteration-count:1!important}#topBar{transition:none!important}}
 @media screen and (max-width:980px){.p2-fila-i{grid-template-columns:90px 54px minmax(0,1fr) 92px}.p2-fila-i .meter{display:none}}
 @media screen and (max-width:640px){.p2-drawer{top:0;right:0;bottom:0;width:100vw;border-radius:0}.p2-prev{grid-template-columns:1fr}.p2-bar .search{flex:1 1 140px}.p2-bar .search .inp{width:100%}}
 @media print{.p2-drawer,.p2-scrim,.p2-toast,.pv2 .no-print,.pv2 .pv-act,.pv2 .pv-del{display:none!important}.pv2 .table-wrap.tall{max-height:none!important;overflow:visible!important}.pv2 tr.grp td{position:static}.pv2 .km-in{border:0;background:none;padding:0}}
@@ -1505,6 +1523,8 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
   <div class="sum-body" id="p2DrBody"></div>
 </aside>
 <div class="p2-toast" id="p2Toast" role="status"></div>
+<div id="nfBox" role="region" aria-live="polite" aria-label="Notificações"></div>
+<div id="topBar" aria-hidden="true"></div>
 <div class="rail-fly" id="railFly" role="menu" aria-label="Sub-abas de Preventivas"></div><div class="rail-fly" id="railFly2" role="menu" aria-label="Sub-abas de Ferramentas"></div>
 <div class="sum-scrim" id="sumScrim"></div>
 <aside class="sum-drawer" id="sumDrawer" role="dialog" aria-modal="true" aria-labelledby="sumTitle" aria-hidden="true">
@@ -1711,7 +1731,7 @@ const marcaDoModelo=m=>{for(const v of VEH.values())if(v.ml===m)return v.marca;r
 function bootVeh(){const s=ls.get('pm-veh');
   if(s){try{const j=JSON.parse(s);if(j&&j.v===1&&j.rows&&j.rows.length){loadVeh(j.rows,j.meta);$('#vehStatus').textContent=`Tabela importada em uso: ${j.meta.fonte}`;return}}catch(e){}}
   loadVeh(BASE_VEH,{fonte:VEH_META.fonte||'Tabela embutida',quando:VEH_META.quando||'—'});$('#vehStatus').textContent=BASE_VEH.length?'Tabela embutida em uso':'Nenhuma tabela de veículos carregada'}
-async function importVeh(file){const st=$('#vehStatus');st.style.color='';st.textContent='Lendo tabela de veículos…';
+async function importVeh(file){const st=$('#vehStatus');st.style.color='';st.textContent='Lendo tabela de veículos…';NF.load(st.textContent,'Importando planilha');
   try{if(!window.XLSX)throw Error('Biblioteca de leitura do Excel não carregou.');
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
     const name=wb.SheetNames.find(n=>/equip|ve[ií]c|frota/i.test(n))||wb.SheetNames[0];
@@ -1723,11 +1743,11 @@ async function importVeh(file){const st=$('#vehStatus');st.style.color='';st.tex
     const rows=objs.map(o=>[g(o,kP),g(o,kM),g(o,kMo),g(o,kT),g(o,kPr),g(o,kA)]).filter(r=>normPlate(r[0]));
     const meta={fonte:file.name,quando:new Date().toLocaleString('pt-BR')};
     if(SB_ON){if(!isAdmin())throw Error('somente administradores podem atualizar a tabela de veículos.');
-      st.textContent=`Enviando ${num(rows.length)} veículos para o Supabase…`;const n=await SB.rpc('substituir_frota',{p_linhas:rows,p_arquivo:file.name});
-      meta.quando=fmtTs(new Date().toISOString());loadVeh(rows,meta);st.textContent=`Tabela substituída no Supabase: ${file.name} · ${num(n)} veículos`;derive();destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
+      st.textContent=`Enviando ${num(rows.length)} veículos para o Supabase…`;NF.load(st.textContent,'Importando planilha');const n=await SB.rpc('substituir_frota',{p_linhas:rows,p_arquivo:file.name});
+      meta.quando=fmtTs(new Date().toISOString());loadVeh(rows,meta);st.textContent=`Tabela substituída no Supabase: ${file.name} · ${num(n)} veículos`;NF.ok('Importação concluída',st.textContent);derive();destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
     loadVeh(rows,meta);const ok=ls.set('pm-veh',JSON.stringify({v:1,rows,meta}));
-    st.textContent=`Atualizado: ${file.name} · ${num(VEH.size)} veículos${ok?' · salvo neste navegador':''}`;derive();destroyAll();renderAll();
-  }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'')}}
+    st.textContent=`Atualizado: ${file.name} · ${num(VEH.size)} veículos${ok?' · salvo neste navegador':''}`;NF.ok('Importação concluída',st.textContent);derive();destroyAll();renderAll();
+  }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'');NF.err('Falha na importação',err.message+(SB_ON?' Nada foi alterado no Supabase.':''))}}
 
 /* ===== Base 3: Movimentações de Estoque (custo de peças por veículo e por OS) ===== */
 let EST={rows:[],meta:{}};
@@ -1758,19 +1778,19 @@ function bootEst(){const s=ls.get('pm-est');
   if(s){try{const j=JSON.parse(s);if(j&&j.v===1&&j.rows&&j.rows.length){loadEst(j.rows,j.meta);$('#estStatus').textContent=`Base importada em uso: ${j.meta.fonte}`;return}}catch(e){}}
   let rows=[];try{rows=BASE_EST.length?estFromObjs(matrixToObjs(BASE_EST)):[]}catch(e){}
   loadEst(rows,{fonte:EST_META.fonte||'Base embutida',quando:EST_META.quando||'—'});$('#estStatus').textContent=rows.length?'Base embutida em uso':'Nenhuma base de estoque carregada'}
-async function importEst(file){const st=$('#estStatus');st.style.color='';st.textContent='Lendo movimentações de estoque…';
+async function importEst(file){const st=$('#estStatus');st.style.color='';st.textContent='Lendo movimentações de estoque…';NF.load(st.textContent,'Importando planilha');
   try{if(!window.XLSX)throw Error('Biblioteca de leitura do Excel não carregou.');
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
     const name=wb.SheetNames.find(n=>/moviment|estoque/i.test(n))||wb.SheetNames[0];
     const rows=estFromObjs(XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:''}));if(!rows.length)throw Error('Nenhuma movimentação válida.');
     const meta={fonte:file.name,quando:new Date().toLocaleString('pt-BR')};
     if(SB_ON){if(!isAdmin())throw Error('somente administradores podem atualizar a base de estoque.');
-      st.textContent=`Enviando ${num(rows.length)} movimentações para o Supabase…`;const ds=rows.map(r=>r.d).sort();
+      st.textContent=`Enviando ${num(rows.length)} movimentações para o Supabase…`;NF.load(st.textContent,'Importando planilha');const ds=rows.map(r=>r.d).sort();
       const n=await SB.rpc('substituir_estoque',{p_linhas:rows.map(estToArr),p_arquivo:file.name,p_ini:ds[0],p_fim:ds[ds.length-1]});
-      meta.quando=fmtTs(new Date().toISOString());loadEst(rows,meta);st.textContent=`Base substituída no Supabase: ${file.name} · ${num(n)} movimentações`;derive();destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
+      meta.quando=fmtTs(new Date().toISOString());loadEst(rows,meta);st.textContent=`Base substituída no Supabase: ${file.name} · ${num(n)} movimentações`;NF.ok('Importação concluída',st.textContent);derive();destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
     loadEst(rows,meta);const ok=ls.set('pm-est',JSON.stringify({v:1,rows,meta}));
-    st.textContent=`Atualizado: ${file.name} · ${num(rows.filter(r=>r.saida).length)} saídas${ok?' · salvo neste navegador':''}`;derive();destroyAll();renderAll();
-  }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'')}}
+    st.textContent=`Atualizado: ${file.name} · ${num(rows.filter(r=>r.saida).length)} saídas${ok?' · salvo neste navegador':''}`;NF.ok('Importação concluída',st.textContent);derive();destroyAll();renderAll();
+  }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'');NF.err('Falha na importação',err.message+(SB_ON?' Nada foi alterado no Supabase.':''))}}
 /* ===== Base 4 (v4.6): Abastecimentos de diesel e ARLA do tanque próprio (custo de combustível por veículo) =====
    As planilhas não dizem o produto: cada uma entra no seu espaço (diesel ou arla), e o preço do litro confere se não houve troca. */
 const COMB={diesel:'Diesel',arla:'ARLA'};
@@ -1801,18 +1821,18 @@ function bootAbs(){ABS={rows:[],meta:{}};
     if(s){try{const j=JSON.parse(s);if(j&&j.v===1&&j.rows&&j.rows.length){loadAbs(prod,j.rows,j.meta);st.textContent=`Base importada em uso: ${j.meta.fonte}`;continue}}catch(e){}}
     let rows=[];try{rows=BASE_ABS[prod]&&BASE_ABS[prod].length?absFromObjs(matrixToObjs(BASE_ABS[prod]),prod):[]}catch(e){}
     const m=ABS_META[prod]||{};loadAbs(prod,rows,{fonte:m.fonte||'Base embutida',quando:m.quando||'—'});st.textContent=rows.length?'Base embutida em uso':`Nenhuma planilha de ${COMB[prod]} carregada`}}
-async function importAbs(file,prod){const st=$('#absStatus_'+prod);st.style.color='';st.textContent=`Lendo a planilha de ${COMB[prod]}…`;
+async function importAbs(file,prod){const st=$('#absStatus_'+prod);st.style.color='';st.textContent=`Lendo a planilha de ${COMB[prod]}…`;NF.load(st.textContent,'Importando planilha');
   try{if(!window.XLSX)throw Error('Biblioteca de leitura do Excel não carregou.');
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
     const rows=absFromObjs(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}),prod);if(!rows.length)throw Error('Nenhum lançamento válido.');
     absConfere(rows,prod);const meta={fonte:file.name,quando:new Date().toLocaleString('pt-BR')};
     if(SB_ON){if(!isAdmin())throw Error('somente administradores podem atualizar as bases.');
-      st.textContent=`Enviando ${num(rows.length)} lançamentos para o Supabase…`;const ds=rows.map(r=>r.d).sort();
+      st.textContent=`Enviando ${num(rows.length)} lançamentos para o Supabase…`;NF.load(st.textContent,'Importando planilha');const ds=rows.map(r=>r.d).sort();
       const n=await SB.rpc('substituir_abastecimentos',{p_produto:prod,p_linhas:rows.map(absToArr),p_arquivo:file.name,p_ini:ds[0],p_fim:ds[ds.length-1]});
-      meta.quando=fmtTs(new Date().toISOString());loadAbs(prod,rows,meta);st.textContent=`Base substituída no Supabase: ${file.name} · ${num(n)} lançamentos`;derive();destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
+      meta.quando=fmtTs(new Date().toISOString());loadAbs(prod,rows,meta);st.textContent=`Base substituída no Supabase: ${file.name} · ${num(n)} lançamentos`;NF.ok('Importação concluída',st.textContent);derive();destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
     loadAbs(prod,rows,meta);const ok=ls.set('pm-abs-'+prod,JSON.stringify({v:1,rows,meta}));
-    st.textContent=`Atualizado: ${file.name} · ${num(rows.filter(r=>r.tipo==='saida').length)} abastecimentos${ok?' · salvo neste navegador':''}`;derive();destroyAll();renderAll();
-  }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'')}}
+    st.textContent=`Atualizado: ${file.name} · ${num(rows.filter(r=>r.tipo==='saida').length)} abastecimentos${ok?' · salvo neste navegador':''}`;NF.ok('Importação concluída',st.textContent);derive();destroyAll();renderAll();
+  }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'');NF.err('Falha na importação',err.message+(SB_ON?' Nada foi alterado no Supabase.':''))}}
 // valor da hora de oficina (opcional): soma mão de obra ao custo de peças
 let VH=+(ls.get('pm-vh')||0)||0;
 // v5.2: valor/hora por funcionário (VHT); quem não tem valor próprio usa o valor padrão (VH)
@@ -1933,8 +1953,36 @@ const QL={id:'ql',afterDraw(c,a,po){if(!po||!po.lines)return;const{ctx,chartArea
 Chart.register(VL,QL);
 Chart.defaults.font.family=FONT_UI;
 
-function mk(id,cfg){if(CH[id])CH[id].destroy();const el=document.getElementById(id);if(!el)return;CH[id]=new Chart(el,cfg)}
-function destroyAll(){for(const k in CH){CH[k].destroy();delete CH[k]}}
+/* ===== v5.8: notificações ===== */
+const NF={box:null,cur:null,
+  show(kind,title,msg,o={}){o=o||{};const box=this.box||(this.box=document.getElementById('nfBox'));if(!box)return null;
+    const key=o.key||null;if(key)box.querySelectorAll('.nf[data-k="'+key+'"]').forEach(x=>x.remove());
+    const ms=kind==='load'?0:(o.ms||(kind==='err'?9000:4800)),el=document.createElement('div');el.className='nf '+kind;if(key)el.dataset.k=key;
+    el.setAttribute('role',kind==='err'?'alert':'status');
+    el.innerHTML=`<div class="nf-i${kind==='load'?' sp':''}">${kind==='ok'?'✓':kind==='err'?'!':kind==='load'?'<i class="nf-sp"></i>':'i'}</div><div><b>${esc(title)}</b>${msg?`<span>${esc(msg)}</span>`:''}</div><button class="nf-x" type="button" aria-label="Fechar">×</button>${ms?`<i class="nf-t" style="--ms:${ms}ms"></i>`:''}`;
+    const fim=()=>{if(!el.isConnected)return;el.classList.add('out');setTimeout(()=>el.remove(),200)};el.querySelector('.nf-x').onclick=fim;el._fim=fim;
+    box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
+    if(ms){let t=setTimeout(fim,ms);el.onmouseenter=()=>{clearTimeout(t);const b=el.querySelector('.nf-t');if(b)b.style.animationPlayState='paused'};el.onmouseleave=()=>{const b=el.querySelector('.nf-t');if(b)b.style.animationPlayState='running';t=setTimeout(fim,1800)}}
+    return el},
+  load(msg,title){if(this.cur&&this.cur.isConnected){const sp=this.cur.querySelector('span');if(sp)sp.textContent=msg;else this.cur.children[1].insertAdjacentHTML('beforeend','<span>'+esc(msg)+'</span>');return this.cur}
+    return this.cur=this.show('load',title||'Aguarde…',msg)},
+  stop(){if(this.cur&&this.cur._fim)this.cur._fim();this.cur=null},
+  ok(title,msg,o){this.stop();return this.show('ok',title,msg,o)},
+  err(title,msg,o){this.stop();return this.show('err',title,msg,o)},
+  info(title,msg,o){this.stop();return this.show('info',title,msg,o)},
+  bar(on){const b=document.getElementById('topBar');if(!b)return;clearTimeout(NF._bt);
+    if(on){b.className='';b.style.width='0';void b.offsetWidth;b.className='on';b.style.width='72%'}else{b.className='end';NF._bt=setTimeout(()=>{b.className='';b.style.width='0'},600)}}};
+/* ===== v5.8: gráficos sob demanda — só desenha quando o cartão chega perto da tela (esqueleto brilhando até lá) ===== */
+const LZQ=new Map();
+const LZ=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;LZ.unobserve(e.target);const f=LZQ.get(e.target.id);if(f){LZQ.delete(e.target.id);f()}}},{rootMargin:'260px 0px'}):null;
+function lzFlush(){const q=[...LZQ.values()];LZQ.clear();if(LZ)LZ.disconnect();q.forEach(f=>f())}
+function mk(id,cfg){if(CH[id]){CH[id].destroy();delete CH[id]}const el=document.getElementById(id);if(!el)return;
+  const cw=el.parentElement,build=()=>{if(!el.isConnected)return;if(CH[id])CH[id].destroy();if(cw)cw.classList.remove('sk');CH[id]=new Chart(el,cfg)};
+  if(LZ){LZ.unobserve(el);LZQ.delete(id)}
+  const r=el.getBoundingClientRect();
+  if(!LZ||document.body.classList.contains('printing')||(r.top<innerHeight+260&&r.bottom>-260)||!r.width){build();return}
+  if(cw)cw.classList.add('sk');LZQ.set(id,build);LZ.observe(el)}
+function destroyAll(){for(const k in CH){CH[k].destroy();delete CH[k]}if(LZ)LZ.disconnect();LZQ.clear();document.querySelectorAll('.cw.sk').forEach(x=>x.classList.remove('sk'))}
 function baseOpts(o={}){const t=T(),h=!!o.horizontal;
   const val={beginAtZero:true,grid:{color:t.grid,drawTicks:false},border:{display:false},ticks:{color:t.muted,padding:8,font:{size:11},maxTicksLimit:6,callback:o.valTick},title:o.valTitle?{display:true,text:o.valTitle,color:t.muted,font:{size:11}}:{display:false}};
   const cat={grid:{display:false},border:{color:t.axis},ticks:{color:t.ink2,font:{size:11},autoSkip:!h,maxRotation:0,callback:function(v){const l=this.getLabelForValue(v);if(typeof l!=='string')return l;const fit=h?Math.max(10,Math.floor(this.chart.width*.36/6.4)):(o.trunc||30);return trunc(l,Math.min(o.trunc||30,fit))}}};
@@ -2419,7 +2467,8 @@ function renderCsOsTable(){const q=normTxt($('#csOsQ').value);
 $('#csQ').addEventListener('input',()=>renderCsTable());$('#csOsQ').addEventListener('input',()=>renderCsOsTable());
 // v5.2: valor/hora por funcionário
 function vhSave(k,v){if(v>0)VHT[k]=v;else delete VHT[k];ls.set('pm-vht',JSON.stringify(VHT));
-  if(SB_ON)(v>0?SB.req('valor_hora',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({tecnico:k,valor:v})}):SB.req('valor_hora?tecnico=eq.'+encodeURIComponent(k),{method:'DELETE'})).catch(e=>{const s=$('#vhSt');if(s){s.style.color='var(--crit)';s.textContent='Não gravou no Supabase: '+e.message}})}
+  if(!SB_ON){NF.ok('Valor/hora salvo','Gravado neste navegador.',{key:'vh',ms:2200});return}
+  (v>0?SB.req('valor_hora',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({tecnico:k,valor:v})}):SB.req('valor_hora?tecnico=eq.'+encodeURIComponent(k),{method:'DELETE'})).then(()=>NF.ok('Valor/hora salvo','Gravado no Supabase.',{key:'vh',ms:2200})).catch(e=>{const s=$('#vhSt');if(s){s.style.color='var(--crit)';s.textContent='Não gravou no Supabase: '+e.message}NF.err('Não gravou no Supabase',e.message,{key:'vh'})})}
 function vhOpen(){const tot=new Map();for(const o of RAW.os||[])for(const k of o.k)tot.set(k,(tot.get(k)||0)+(o.km[k]||0));
   const nomes=[...new Set([...tot.keys(),...Object.keys(VHT)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const ov=document.createElement('div');ov.className='vh-ov';
@@ -2444,7 +2493,7 @@ const EQT_SUG=['Borracharia','Elétrica','Mecânica','Funilaria','Lubrificação
 function eqtSave(k,setor,funcao){setor=(setor||'').trim();funcao=(funcao||'').trim();const kk=eqtKey(k);
   for(const o of Object.keys(EQT))if(o!==k&&eqtKey(o)===kk){delete EQT[o];if(SB_ON)SB.req('equipe_tecnicos?tecnico=eq.'+encodeURIComponent(o),{method:'DELETE'}).catch(()=>{})}
   if(setor||funcao)EQT[k]={setor,funcao};else delete EQT[k];ls.set('pm-eqt',JSON.stringify(EQT));
-  if(SB_ON)((setor||funcao)?SB.req('equipe_tecnicos',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({tecnico:k,setor,funcao})}):SB.req('equipe_tecnicos?tecnico=eq.'+encodeURIComponent(k),{method:'DELETE'})).catch(e=>{const st=$('#eqtSt');if(st){st.style.color='var(--crit)';st.textContent='Não gravou no Supabase: '+e.message}})}
+  if(SB_ON)((setor||funcao)?SB.req('equipe_tecnicos',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({tecnico:k,setor,funcao})}):SB.req('equipe_tecnicos?tecnico=eq.'+encodeURIComponent(k),{method:'DELETE'})).catch(e=>{const st=$('#eqtSt');if(st){st.style.color='var(--crit)';st.textContent='Não gravou no Supabase: '+e.message}NF.err('Não gravou no Supabase',e.message,{key:'eqt'})})}
 function eqtOpen(){const tot=new Map();for(const o of RAW.os||[])for(const k of o.k)tot.set(k,(tot.get(k)||0)+(o.km[k]||0));
   const reg=eqtMap(),porKey=new Map();for(const k of tot.keys())porKey.set(eqtKey(k),k);for(const r of reg.values())if(!porKey.has(eqtKey(r.nome)))porKey.set(eqtKey(r.nome),r.nome);
   porKey.delete('A DEFINIR');const nomes=[...porKey.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'));
@@ -2458,7 +2507,7 @@ function eqtOpen(){const tot=new Map();for(const o of RAW.os||[])for(const k of 
   document.body.appendChild(ov);
   const fechar=()=>{ov.remove();destroyAll();renderAll()};
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]'))fechar()});
-  ov.addEventListener('change',e=>{const i=e.target.closest('tbody input');if(!i)return;const tr=i.closest('tr');eqtSave(tr.dataset.k,tr.querySelector('[data-f=setor]').value,tr.querySelector('[data-f=funcao]').value);const st=ov.querySelector('#eqtSt');st.style.color='';st.textContent='Gravado.'});
+  ov.addEventListener('change',e=>{const i=e.target.closest('tbody input');if(!i)return;const tr=i.closest('tr');eqtSave(tr.dataset.k,tr.querySelector('[data-f=setor]').value,tr.querySelector('[data-f=funcao]').value);const st=ov.querySelector('#eqtSt');st.style.color='';st.textContent='Gravado.';NF.ok('Técnico salvo',SB_ON?'Gravado no Supabase.':'Gravado neste navegador.',{key:'eqt',ms:2600})});
   ov.querySelector('#eqtQ').addEventListener('input',e=>{const q=normTxt(e.target.value);ov.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!!q&&!normTxt(tr.dataset.k).includes(q))});
   const add=()=>{const i=ov.querySelector('#eqtNew'),n=i.value.trim().replace(/\s+/g,' ');if(!n)return;const ex=[...ov.querySelectorAll('tbody tr')].find(tr=>eqtKey(tr.dataset.k)===eqtKey(n));
     if(ex){ex.querySelector('[data-f=setor]').focus();ex.scrollIntoView({block:'center'})}else{ov.querySelector('tbody').insertAdjacentHTML('afterbegin',linha(n));ov.querySelector('tbody tr input').focus()}i.value=''};
@@ -2721,7 +2770,7 @@ function go(id){// abas antigas (aging, retrab, marcas) e abas não liberadas ca
   if(!R_[id]||!PAGES.some(p=>p.id===id&&podeVer(p.id)))id=(PAGES.find(p=>podeVer(p.id))||PAGES[0]).id;
   PAGE=id;ls.set('pm-page',id);destroyAll();document.body.classList.toggle('pg-lista',id==='lista');document.body.classList.toggle('pg-prev',id==='prev'||(PAGES.find(p=>p.id===id)||{}).g==='fer');
   $$('.page').forEach(s=>s.classList.toggle('active',s.dataset.page===id));
-  navClose();markNav();window.scrollTo({top:0});renderAll()}
+  navClose();markNav();window.scrollTo({top:0});NF.bar(true);try{renderAll()}finally{requestAnimationFrame(()=>NF.bar(false))}}
 
 /* ===== Navegação v4.4: trilho com as abas fixas (a cascata da v4.3 saiu) =====
    O clique no ícone, ou no nome, abre a aba. O botão ›/‹ no canto inferior esquerdo expande e recolhe o trilho,
@@ -2801,7 +2850,7 @@ function setTheme(th,save){document.documentElement.dataset.theme=th;if(save)ls.
   $('#themeIc').innerHTML=svg(th==='dark'?'sun':'moon');$('#themeLbl').textContent=th==='dark'?'Modo claro':'Modo escuro';$('#themeBtn').title=$('#themeLbl').textContent;
   if(MODEL){destroyAll();renderAll()}}
 function csvDownload(name,head,rows){const q=v=>{const s=String(v??'');return/[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
-  const txt='﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+  const txt='﻿'+[head,...rows].map(r=>r.map(q).join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';document.body.appendChild(a);a.click();NF.ok('Arquivo gerado',name+'.csv · '+rows.length+' linhas',{key:'csv',ms:3200});setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 function buildTipos(){const el=$('#tipoSel');if(!el)return;const c=new Map();RAW.os.forEach(o=>{if(o.tp)c.set(o.tp,(c.get(o.tp)||0)+1)});
   const tem=[...c.keys()].some(t=>t!=='Sem tipo');el.hidden=!tem;if(!tem){TIPO='';return}
@@ -2815,7 +2864,7 @@ function bootData(){
   loadRaw(buildOS(objs),{fonte:BASE_META.fonte||'Base embutida',quando:BASE_META.quando||'—',linhas:BASE_ROWS.length});
   $('#importStatus').textContent='Base embutida em uso';
 }
-async function importFile(file){const st=$('#importStatus');st.style.color='';st.textContent='Lendo planilha…';
+async function importFile(file){const st=$('#importStatus');st.style.color='';st.textContent='Lendo planilha…';NF.load(st.textContent,'Importando planilha');
   try{if(!window.XLSX)throw Error('Biblioteca de leitura do Excel não carregou (verifique a internet).');
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
     const name=wb.SheetNames.find(n=>/ordens/i.test(n))||wb.SheetNames[0];
@@ -2827,14 +2876,14 @@ async function importFile(file){const st=$('#importStatus');st.style.color='';st
     if(SB_ON){// versão online: substitui a base inteira no Supabase (tudo ou nada)
       if(!isAdmin())throw Error('somente administradores podem atualizar a base de OS.');
       const ini=os[0].d,fim=os.reduce((m,o)=>o.e>m?o.e:m,os[0].e);
-      if(RAW&&RAW.os&&RAW.os.length&&ini>RAW.os[0].d&&!confirm(`A planilha nova começa em ${fmtDate(ini)}, mas a base atual tem OS desde ${fmtDate(RAW.os[0].d)}.\n\nAo substituir, as OS anteriores a ${fmtDate(ini)} deixam de existir no painel. Continuar?`)){st.textContent='Importação cancelada. A base atual foi mantida.';return}
-      st.textContent=`Enviando ${num(rows.length)} linhas para o Supabase…`;
+      if(RAW&&RAW.os&&RAW.os.length&&ini>RAW.os[0].d&&!confirm(`A planilha nova começa em ${fmtDate(ini)}, mas a base atual tem OS desde ${fmtDate(RAW.os[0].d)}.\n\nAo substituir, as OS anteriores a ${fmtDate(ini)} deixam de existir no painel. Continuar?`)){st.textContent='Importação cancelada. A base atual foi mantida.';NF.info('Importação cancelada','A base atual foi mantida.');return}
+      st.textContent=`Enviando ${num(rows.length)} linhas para o Supabase…`;NF.load(st.textContent,'Importando planilha');
       const n=padrao?await SB.rpc('substituir_os_padrao',{p_servicos:servs,p_legado:legado,p_arquivo:file.name,p_ini:ini,p_fim:fim}):await SB.rpc('substituir_os',{p_linhas:osRowsArr(rows),p_arquivo:file.name,p_ini:ini,p_fim:fim});
       meta.quando=fmtTs(new Date().toISOString());meta.linhas=n;loadRaw(os,meta);
-      st.textContent=`Base substituída no Supabase: ${file.name} · ${num(n)} linhas · ${num(os.length)} OS`;destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
+      st.textContent=`Base substituída no Supabase: ${file.name} · ${num(n)} linhas · ${num(os.length)} OS`;NF.ok('Importação concluída',st.textContent);destroyAll();renderAll();if(typeof admLoad==='function')admLoad();return}
     loadRaw(os,meta);const ok=ls.set('pm-base',JSON.stringify({v:3,os,orphans:os.orphans||[],meta}));
-    st.textContent=`Atualizado: ${file.name} · ${num(os.length)} OS${ok?' · salvo neste navegador':''}`;destroyAll();renderAll();
-  }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'')}}
+    st.textContent=`Atualizado: ${file.name} · ${num(os.length)} OS${ok?' · salvo neste navegador':''}`;NF.ok('Importação concluída',st.textContent);destroyAll();renderAll();
+  }catch(err){st.style.color='var(--crit)';st.textContent='Falha na importação: '+err.message+(SB_ON?' Nada foi alterado no Supabase.':'');NF.err('Falha na importação',err.message+(SB_ON?' Nada foi alterado no Supabase.':''))}}
 // linhas da planilha → [data, os, placa, técnico, minutos, tempo, tarefas] (mesmo formato da base embutida)
 function osRowsArr(rows){const keys=Object.keys(rows[0]),col=re=>keys.find(k=>re.test(k.trim()));
   const kD=col(/^data/i),kO=col(/^o\.?s/i),kP=col(/placa/i),kT=col(/t[eé]cnico|mec[aâ]nico|executante/i),kM=col(/minutos/i),kH=col(/tempo/i),kTa=col(/tarefa/i);
@@ -2931,7 +2980,7 @@ infoAplicar();
 $('#themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark',true);
 /* ---------- Exportar PDF (aba atual, paisagem, tema atual) ---------- */
 let PRINT_IMGS=[],PRINT_TITLE=null;
-function preparePrint(){if(document.body.classList.contains('printing'))return;
+function preparePrint(){if(document.body.classList.contains('printing'))return;lzFlush();
   const p=PAGES.find(x=>x.id===PAGE),now=new Date(),pad=n=>String(n).padStart(2,'0');
   const stamp=`${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const sel=$('#periodSel'),per=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'Todo o período';
@@ -3037,8 +3086,8 @@ async function novaMov(a){
   if(SB_ON)return SB.rpc('ferr_mov',{p_tipo:a.tipo,p_cod:a.cod,p_qtd:a.qtd,p_de:a.de,p_para:a.para,p_dh:a.dh,p_prev:a.prev||null,p_obs:a.obs});
   D.mov.push({tipo:a.tipo,cod:a.cod,qtd:a.qtd,de:a.de,para:a.para,dh:a.dh,prev:a.tipo==='Entrega'?a.prev:'',obs:a.obs});setStatus(a.cod,a.tipo==='Entrega'?'Em uso':'Disponível');salvarLocal()}
 async function gravar(btns,fn,depois){
-  showErr('');const bs=[...document.querySelectorAll(btns)];bs.forEach(b=>b.disabled=true);
-  try{const r=await fn();await carregar();depois(r)}catch(e){showErr(e.message||String(e));bs.forEach(b=>b.disabled=false)}}
+  showErr('');const bs=[...document.querySelectorAll(btns)];bs.forEach(b=>{b.disabled=true;b.classList.add('busy')});
+  try{const r=await fn();await carregar();depois(r);NF.ok('Registro salvo',SB_ON?'Gravado no Supabase.':'Gravado neste navegador.',{key:'fx',ms:2600})}catch(e){showErr(e.message||String(e));NF.err('Não foi possível salvar',e.message||String(e),{key:'fx'});bs.forEach(b=>{b.disabled=false;b.classList.remove('busy')})}}
 /* ---- filtro simples da lista ---- */
 function ligarBusca(id){const q=document.getElementById(id);if(!q)return;q.oninput=()=>{const v=q.value.trim().toLowerCase();q.closest('.card').querySelectorAll('tbody tr').forEach(r=>r.hidden=!!v&&!r.textContent.toLowerCase().includes(v))}}
 const buscaF=id=>`<input class="inp fx-find" id="${id}" type="search" placeholder="Filtrar a lista…" aria-label="Filtrar a lista">`;
@@ -3261,8 +3310,8 @@ async function sincronizar(){
 function gravar(){
   if(!ONLINE){SAVE_OK=ls.set(LS_DB,JSON.stringify(DB));saveLbl();return SYNC}
   SAVE_OK=true;saveLbl('Gravando…');
-  SYNC=SYNC.then(sincronizar).then(()=>saveLbl()).catch(async e=>{console.error(e);SAVE_OK=false;saveLbl();
-    alert('Não foi possível gravar as preventivas no Supabase: '+e.message+'\nA tela será recarregada com os dados do banco.');await carregarBanco();if(PAGE==='prev')render()});
+  SYNC=SYNC.then(sincronizar).then(()=>{saveLbl();NF.ok('Preventivas salvas','Gravado no Supabase.',{key:'pv',ms:2400})}).catch(async e=>{console.error(e);SAVE_OK=false;saveLbl();
+    NF.err('Não gravou as preventivas','A tela foi recarregada com os dados do banco. '+e.message,{key:'pv',ms:12000});await carregarBanco();if(PAGE==='prev')render()});
   return SYNC}
 function saveLbl(txt){const e=$('#p2Save');if(!e)return;const onde=ONLINE?'Salvo no Supabase':'Salvo neste navegador';
   if(FALHA){e.innerHTML=`<i style="background:var(--crit)"></i>${esc(FALHA)}`;return}
@@ -3608,7 +3657,7 @@ function gate(mode,msg,cls){const g=$('#gate');g.hidden=false;GATE_MODE=mode;$('
   m.className='gate-msg'+(cls?' '+cls:'');m.textContent=msg||'';
   $('#gateGo').disabled=false;
   if(mode==='login'){$('#gateS').textContent='Entre com o seu usuário e senha'}
-  else if(mode==='carregando'){$('#gateS').textContent=msg||'Carregando…';m.textContent=''}
+  else if(mode==='carregando'){$('#gateS').textContent=msg||'Carregando…';m.innerHTML='<i class="gate-sp"></i>'}
   else{$('#gateS').textContent=SB.sess?userName(SB.sess.email):'';
     if(mode==='vazio'&&isAdmin()){a.innerHTML='<label class="btn primary" for="gateFile">Selecionar planilha de OS</label><input id="gateFile" type="file" accept=".xlsx,.xls" hidden>';
       $('#gateFile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;gate('carregando','Lendo e enviando a planilha…');
@@ -3681,15 +3730,15 @@ function admAbasRender(us){ADM_US=us;
 async function admAbasSalvar(uid,lista){const m=$('#admMsg'),u=ADM_US.find(x=>x.id===uid);if(!u)return;
   const abas=lista.length===PAGES.length?null:PAGES.map(p=>p.id).filter(id=>lista.includes(id));// todas marcadas = null (inclui abas de versões futuras)
   try{await SB.req('perfis?id=eq.'+uid,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({abas})});u.abas=abas;
-    m.className='pv-msg';m.textContent=`${userName(u.email)}: ${abas?abas.length?`${abas.length} de ${PAGES.length} abas liberadas`:'nenhuma aba liberada (não consegue entrar no painel)':'todas as abas liberadas'}.`}
-  catch(err){m.className='pv-msg err';m.textContent='Falha: '+err.message}
+    NF.ok('Acesso atualizado',userName(u.email),{key:'adm',ms:2600});m.className='pv-msg';m.textContent=`${userName(u.email)}: ${abas?abas.length?`${abas.length} de ${PAGES.length} abas liberadas`:'nenhuma aba liberada (não consegue entrar no painel)':'todas as abas liberadas'}.`}
+  catch(err){NF.err('Não foi possível salvar o acesso',err.message,{key:'adm'});m.className='pv-msg err';m.textContent='Falha: '+err.message}
   admAbasRender(ADM_US)}
 $('#admAbas').addEventListener('change',e=>{const c=e.target.closest('.ab-ck');if(!c)return;
   admAbasSalvar(c.dataset.u,$$(`#admAbas .ab-ck[data-u="${c.dataset.u}"]`).filter(x=>x.checked).map(x=>x.dataset.aba))});
 $('#admAbas').addEventListener('click',e=>{const b=e.target.closest('[data-ab-all]');if(!b)return;const uid=b.dataset.abAll;
   const tudo=$$(`#admAbas .ab-ck[data-u="${uid}"]`).every(x=>x.checked);admAbasSalvar(uid,tudo?[]:PAGES.map(p=>p.id))});
 $('#admUsers').addEventListener('change',async e=>{const c=e.target.closest('.adm-ck');if(!c)return;const m=$('#admMsg');
-  try{await SB.req('perfis?id=eq.'+c.dataset.u,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({[c.dataset.f]:c.checked})});m.className='pv-msg';m.textContent='Acesso atualizado.';
+  try{await SB.req('perfis?id=eq.'+c.dataset.u,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({[c.dataset.f]:c.checked})});NF.ok('Acesso atualizado','',{key:'adm',ms:2600});m.className='pv-msg';m.textContent='Acesso atualizado.';
     const u=ADM_US.find(x=>x.id===c.dataset.u);if(u){u[c.dataset.f]=c.checked;admAbasRender(ADM_US)}}
   catch(err){c.checked=!c.checked;m.className='pv-msg err';m.textContent='Falha: '+err.message}});
 // v4.3: o usuário logado aparece como um círculo com a inicial no canto da barra superior; clicar oferece sair
