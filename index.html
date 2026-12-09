@@ -147,6 +147,11 @@ body.collapsed .collapse-ic{transform:rotate(180deg)}
 .ps-it.on i{background:var(--accent);border-color:var(--accent);color:#161618;font-weight:800}
 .ps-it b{font-weight:600;letter-spacing:.02em}.ps-it span{color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps-em{padding:14px 8px;font-size:12px;color:var(--muted)}
+.cpk-bd{display:grid;grid-template-columns:270px 1fr;gap:22px;align-items:center}.cpk-k{border:1px solid var(--line);border-radius:14px;padding:18px}.cpk-l{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cpk-k b{display:block;font-size:36px;line-height:1.1;margin:8px 0 4px;color:var(--accent);font-variant-numeric:tabular-nums}.cpk-k b i{font-style:normal;font-size:15px;color:var(--muted);font-weight:500;margin-left:3px}.cpk-k small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.cpk-p{margin-top:14px;display:grid;gap:7px}.cpk-p div{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:12.5px}.cpk-p s{width:10px;height:10px;border-radius:3px}.cpk-p span{color:var(--muted)}.cpk-p b{all:unset;font-weight:600;font-variant-numeric:tabular-nums}
+.cpk-w{margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.5}.cpk-w:empty{display:none}.cpk-w em{font-style:normal;color:#e0a63a}
+@media(max-width:900px){.cpk-bd{grid-template-columns:1fr}}
 .eqc-hd{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:space-between}.eqc-hd h3{margin:0}.eqc-hd p{margin:3px 0 0;color:var(--muted);font-size:12px}
 .eqc-seg{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.eqc-seg button{all:unset;cursor:pointer;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:12.5px;color:var(--muted)}
 .eqc-seg button i{font-style:normal;opacity:.7;font-weight:500;margin-left:6px}.eqc-seg button.on{background:var(--accent);border-color:var(--accent);color:#161618}.eqc-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -1133,6 +1138,9 @@ body .rail-nav .tree-sub button:last-child{margin-bottom:4px}
   <section class="page" data-page="overview">
     <div class="grid c2">
       <div class="card" id="ovCostCard" style="grid-column:1/-1"><div class="cost-only"><div class="card-h"><div><h3 id="ovCostT">Custo de peças por semana</h3><p>Saídas do estoque com destino a veículos · a semana corrente pode estar incompleta</p></div></div><div class="cw h260"><canvas id="ovCost"></canvas></div></div><div class="tp-sec" id="ovTipoCard" hidden><div class="tp-h"><h4>Manutenção por tipo</h4><span>OS do período</span></div><div class="tp-grid" id="ovTipoBody"></div></div></div>
+      <div class="card cost-only" id="ovCpkCard" style="grid-column:1/-1"><div class="card-h"><div><h3>CPK de manutenção</h3><p id="ovCpkSub">Custo de manutenção por km rodado · 15 veículos por página</p></div><span class="tag">Clique para detalhar</span></div>
+        <div class="cpk-bd"><div class="cpk-k"><span class="cpk-l">CPK médio geral</span><b id="ovCpkV">—</b><small id="ovCpkS"></small><div class="cpk-p" id="ovCpkP"></div><div class="cpk-w" id="ovCpkW"></div></div>
+        <div class="cw h420" id="ovCpkCw"><canvas id="ovCpk"></canvas></div></div></div>
       <div class="ov-col">
       <!-- v4.7: horas apontadas hoje por colaborador (sempre o dia de hoje, independe do período e dos filtros do topo) -->
       <div class="card"><div class="card-h"><div><h3>Horas apontadas hoje por colaborador</h3><p id="ovHojeSub">—</p></div><span class="tag" id="ovHojeTag">Hoje</span></div>
@@ -2069,7 +2077,53 @@ R_.overview=f=>{
   if(verCusto()){bar('ovCost',cks.map(kt.lab),cks.map(k=>Math.round(cK.get(k))),{label:'Custo de peças',vlFmt:brlK,valTick:v=>brlK(v),tip:{label:c=>' '+brl(c.raw)}});
   paged('ovCostTop',cv,10,top=>hbar('ovCostTop',top.map(x=>x.k),top.map(x=>Math.round(x.v)),{kind:'plate',label:'Custo de peças',vlFmt:brlK,valTick:v=>brlK(v),tip:{label:c=>[' '+brl(top[c.dataIndex].v,2),` ${num(top[c.dataIndex].os.size)} OS · ${num(top[c.dataIndex].n)} itens`]}}),'veículos')}
   paged('ovTasks',tasks,10,tt=>hbar('ovTasks',tt.map(x=>x.tarefa),tt.map(x=>x.placas),{kind:'task',label:'Placas com reincidência',trunc:28}),'tipos');
+  renderCpk(f);
 };
+/* ===== v5.7: CPK de manutenção (peças + mão de obra + OS externas) ÷ KM rodado ===== */
+const CPK_KM_MIN=2000;// abaixo disso o CPK do veículo é instável e não entra
+let CPK_C={src:null,map:null,drop:0};
+// leituras de KM por placa (uma por OS); fica a maior sequência crescente com ritmo possível (até 1.500 km/dia), descartando digitações erradas
+function cpkSeries(){if(CPK_C.src===SERVS&&CPK_C.map)return CPK_C;const by=new Map();
+  for(const a of SERVS){const pl=a[17],km=+a[21],os=a[0],d=a[4];if(!pl||!d||!(km>0))continue;let m=by.get(pl);if(!m)by.set(pl,m=new Map());const x=m.get(os);if(!x||d<x.d)m.set(os,{d,km,os:+os||0})}
+  const map=new Map();let drop=0;
+  for(const[pl,m]of by){const v=[...m.values()].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.os-b.os),n=v.length,t=v.map(x=>Date.parse(x.d+'T00:00:00Z')/864e5),best=new Array(n).fill(1),prv=new Array(n).fill(-1);
+    for(let i=0;i<n;i++)for(let j=0;j<i;j++){const dk=v[i].km-v[j].km;if(dk>=0&&dk<=1500*Math.max(1,t[i]-t[j])+200&&best[j]+1>best[i]){best[i]=best[j]+1;prv[i]=j}}
+    let e=0;for(let i=1;i<n;i++)if(best[i]>=best[e])e=i;const ch=[];for(let i=e;i>=0;i=prv[i])ch.push(v[i]);ch.reverse();drop+=n-ch.length;map.set(pl,ch)}
+  return CPK_C={src:SERVS,map,drop}}
+function renderCpk(f){if(!$('#ovCpkCard')||!verCusto())return;
+  const V=$('#ovCpkV'),S=$('#ovCpkS'),Pp=$('#ovCpkP'),W=$('#ovCpkW'),cw=$('#ovCpkCw');
+  const vazio=(m)=>{V.innerHTML='—';S.textContent='';Pp.innerHTML='';W.innerHTML=m;cw.hidden=true};
+  cw.hidden=false;
+  if(!SERVS.length)return vazio('O CPK precisa da planilha de OS no formato padrão (coluna KM). Importe em <b>Dados e critérios</b>.');
+  if(PERIOD==='today')return vazio('Escolha um período maior que “hoje”: o CPK precisa de KM rodado.');
+  const ref=MODEL.ref,win=(()=>{if(PERIOD==='all')return{lo:null,hi:null};if(PERIOD.startsWith('last')){const l=new Date(ref);l.setDate(l.getDate()-(+PERIOD.slice(4)));return{lo:iso(l),hi:null}}return{lo:PERIOD+'-00',hi:PERIOD+'-31'}})();
+  const ser=cpkSeries().map;
+  // custo por placa: peças (estoque) + mão de obra (horas × valor/hora) + valor das OS externas
+  const osSet=new Set(f.O.map(o=>String(o.n))),ext=new Map();
+  for(const a of SERVS){const k=String(a[0]);if(!osSet.has(k)||!(+a[16]>0)||ext.has(k))continue;ext.set(k,{p:a[17],d:a[4],v:+a[16]})}
+  const rows=[];for(const e of f.E)if(e.p)rows.push({p:e.p,d:e.d,v:e.v,k:'pecas'});for(const r of moRows(f.O))rows.push({p:r.p,d:r.d,v:r.v,k:'mo'});for(const x of ext.values())rows.push({p:x.p,d:x.d,v:x.v,k:'ext'});
+  const byP=new Map();for(const r of rows){let m=byP.get(r.p);if(!m)byP.set(r.p,m=[]);m.push(r)}
+  const res=[];let semKm=0,pecasOnly=0;
+  const plates=new Set([...byP.keys(),...[...f.O].map(o=>o.p)]);
+  for(const pl of plates){const rd=ser.get(pl);if(!rd){semKm++;continue}
+    const base=win.lo==null?null:[...rd].reverse().find(x=>x.d<=win.lo),inside=rd.filter(x=>(win.lo==null||x.d>win.lo)&&(win.hi==null||x.d<=win.hi));
+    const st=base||inside[0],en=inside[inside.length-1];if(!st||!en||en===st){semKm++;continue}
+    const km=en.km-st.km;if(km<CPK_KM_MIN){semKm++;continue}
+    const c={pecas:0,mo:0,ext:0};for(const r of byP.get(pl)||[])if(r.d>st.d)c[r.k]+=r.v;
+    const tot=c.pecas+c.mo+c.ext;res.push({p:pl,km,...c,tot,cpk:tot/km})}
+  const nPec=f.E.length>0,moOn=MO_ON();
+  const avisos=[];if(!nPec)avisos.push('Sem base de estoque: peças fora do cálculo.');if(!moOn)avisos.push('Sem valor/hora cadastrado: mão de obra fora do cálculo.');
+  if(!res.length)return vazio((avisos.length?'<em>'+avisos.join(' ')+'</em><br>':'')+'Nenhum veículo com ao menos '+num(CPK_KM_MIN)+' km rodados no período.');
+  const T_={km:sumBy(res,x=>x.km),c:sumBy(res,x=>x.tot),pecas:sumBy(res,x=>x.pecas),mo:sumBy(res,x=>x.mo),ext:sumBy(res,x=>x.ext)},g=T_.c/T_.km;
+  const sorted=res.slice().sort((a,b)=>b.cpk-a.cpk),med=sorted[Math.floor(sorted.length/2)].cpk,avgS=sumBy(res,x=>x.cpk)/res.length;
+  V.innerHTML=brl(g,2)+'<i>/km</i>';
+  S.innerHTML=`${brl(T_.c)} em ${num(Math.round(T_.km))} km<br>${num(res.length)} veículos · média simples ${brl(avgS,2)} · mediana ${brl(med,2)}`;
+  const part=(cor,l,v)=>`<div><s style="background:${cor}"></s><span>${l}</span><b>${brl(v/T_.km,2)}/km</b></div>`;
+  Pp.innerHTML=part(css('--s1'),'Peças',T_.pecas)+part('#a78bfa','Mão de obra',T_.mo)+part(css('--s2'),'OS externas',T_.ext);
+  const dropN=cpkSeries().drop;
+  W.innerHTML=(avisos.length?'<em>'+avisos.join(' ')+'</em><br>':'')+`Só entram veículos com ${num(CPK_KM_MIN)}+ km no período${semKm?` (${num(semKm)} ficaram de fora por falta de KM, carretas inclusas)`:''}.${dropN?` ${num(dropN)} leituras de KM inconsistentes foram ignoradas.`:''} Não inclui combustível.`;
+  $('#ovCpkSub').textContent=`Custo de manutenção por km rodado · média geral ${brl(g,2)}/km · 15 veículos por página`;
+  paged('ovCpk',sorted,15,top=>hbar('ovCpk',top.map(x=>x.p),top.map(x=>+x.cpk.toFixed(3)),{kind:'plate',label:'CPK',vlFmt:v=>brl(v,2),valTick:v=>brl(v,2),tip:{label:c=>{const x=top[c.dataIndex];return[` ${brl(x.cpk,3)}/km · ${brl(x.tot)} em ${num(Math.round(x.km))} km`,` Peças ${brl(x.pecas)} · Mão de obra ${brl(x.mo)} · Externas ${brl(x.ext)}`]}}}),'veículos')}
 function donut(V){const t=T(),counts=CLS.map(c=>V.filter(v=>v.classe===c).length),tot=sumBy(counts,x=>x);
   $('#ovDonutTot').textContent=num(tot);
   mk('ovDonut',{type:'doughnut',data:{labels:CLS,datasets:[{data:counts,backgroundColor:CLS.map(c=>F&&F.kind==='class'&&F.value!==c?hexA(ST[c],.3):ST[c]),borderColor:t.surface,borderWidth:2,hoverOffset:8,borderRadius:4}]},
